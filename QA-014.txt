@@ -1,0 +1,37 @@
+PASS: All 0.13 files retained
+PASS: Exactly 9 changed files; terrain, assets, shaders, weather, recipes, tools, original save IO, build and packages byte-identical
+PASS: Historical full game test preserved, except new test dispatch
+0.13 SHA-256: 294b569905e8e634f476593d4bb94153f725c3097a96722904939db604dd18c9
+PASS: Oracle parameters agree with authored C# constants
+PASS: Six public additive fields per Dragon
+PASS: Per-dragon normalization and actual displacement hook
+PASS: Active and inactive cooldown hooks
+PASS: Power reward after successful original power logic
+PASS: Meal and cosmetic lifecycle integration
+PASS: Treat consumes one item only after guard; no alternate food mutation
+PASS: New menu entry, drawing and action routes
+PASS: Dedicated menu input route
+PASS: Unity test dispatch and launcher
+PASS: 11,000 synthetic transitions: cooldown, caps, food, no decay, accessory thresholds, persistence and independence (Python model)
+LIMITATION: source and Python model checks only; C# and Unity were not executed.
+PASS: 66 unique Unity asset GUIDs and complete metadata
+PASS: Package JSON parses
+PASS: Balanced delimiters across 47 C# runtime files (lexical only)
+PASS: Only new world path generates sites, after original caches and before first save
+PASS: Single production generation call; no retrofit on load
+PASS: Load, discovery and chest opening hooks present
+PASS: Oracle parameters and safety hooks match source
+PASS: Journal keyboard, UI dispatch and approximate marker wired
+PASS: Dedicated Unity test and launcher present
+PASS: 54 synthetic structure/ramp combinations: floor, headroom, slope, bounds, chest sightline (independent model)
+PASS: 6000 synthetic discovery/reward transitions: idempotence and saved flags (independent model)
+LIMITATION: no C# compilation, Unity terrain, real player collision, graphics or performance executed; independent synthetic oracles and source checks only.
+PASS: Package JSON parses
+PASS: 66 unique Unity asset GUIDs, asset metadata present
+PASS: balanced delimiters in 15 changed/new source files (lexical check only)
+PASS: Python climate reference constants match C#
+PASS: Python light oracle constants match C#
+PASS: 15678 independent Python climate assertions (seeds, regions, clear boundaries and determinism)
+PASS: 5000 independent Python oracle comparisons: exact equality (1210000 -> 132939 candidate pairs; 89.01% fewer on this synthetic input)
+PASS: band clamping and boundaries
+LIMITATION: Python reproductions and static checks only. Unity compilation, C# runtime tests, graphics/audio and performance not run.

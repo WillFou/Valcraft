@@ -1,0 +1,56 @@
+PASS static: Editor 6000.6.3f1 and bundle 0.35
+PASS static: URP 17.6.0 and prebuild configuration
+PASS static: 89 C# scripts with metadata
+PASS static: 112 unique asset identifiers
+PASS static: Game component linked to scene
+PASS static: lexical delimiters in 106 C# and shader files
+PASS static: Block member names resolved; unknown []
+PASS static: ScreenMode member names resolved; unknown []
+PASS static: MenuAction member names resolved; unknown []
+PASS static: Tool member names resolved; unknown []
+PASS static: Mechanism member names resolved; unknown []
+PASS static: LanOp member names resolved; unknown []
+PASS static: Order member names resolved; unknown []
+PASS static: scope regression and lighting call
+PASS static: route generation and world edit guards
+PASS static: progress restoration, edit guards and chest wiring
+PASS static: save version and isolated folder
+PASS static: LAN seed, protocol, locks and save guard
+PASS static: 14 dragon profile entries in each table
+PASS static: crossing, power levels and customization wiring
+PASS static: input and menu dispatch
+PASS static: waterfall mesh and shader, obsolete mine mask removed
+PASS static: WORLDGEN test marker and command
+PASS static: TRAIL test marker and command
+PASS static: LAN test marker and command
+PASS static: TIDES test marker and command
+PASS static: COOP test marker and command
+PASS static: Windows build marker and launcher
+PASS static: ocean generation and loot wiring
+PASS static: dock and machine inputs
+PASS static: device reservations, collision, supply and signal path
+PASS static: host save and shared game dispatch
+PASS static: peer version, mode and seed and both receive paths
+PASS static: packet and world limits
+PASS static: local shader includes resolve, volume metadata present
+PASS static: quality bounds, volume lighting, water and plant hooks
+PASS static: Windows CRLF command files
+PASS static: LAN flags and substring lengths
+PASS static: upper bound on initial adventure snapshot: 7212 packets
+PASS static: world lock, shared waypoint, host fishing and guest replay
+PASS static: local links in current guides
+NOT RUN by this script: C# build, Unity, Windows, shader compilation, play tests, LAN and performance.
+PASS model: 10004 seeds, 30012 wrecks, 50 pier positions, 10004 distinct ship arrangements.
+PASS model: 240 full hulls, 16 synthetic reef passes, waterline and clearance.
+PASS model: 10000 circuits x 128 cells vs independent fixed point, rail junction, turn and terminus.
+PASS model: 100000 serialized transfers, one shared gem conserved; full bag refused.
+PASS Syntaxe C# 89 scripts
+PASS HLSL hors moteur Valley vert + frag
+PASS HLSL hors moteur Lake vert + frag
+PASS HLSL hors moteur Dawn vert + frag
+PASS HLSL hors moteur WeatherParticles vert + frag
+PASS HLSL hors moteur AmbientParticles vert + frag
+PASS HLSL hors moteur BlockChips vert + frag
+PASS Winter.cs : 512 phases, 483840 columns, 6 braking simulations
+PASS Mining.cs : 10215 checks
+Contrôles isolés uniquement. HLSL vérifié avec glslang vers SPIR-V, premier couple vertex/fragment de chaque shader listé, interfaces URP simulées. Les scripts C# de logique ont été compilés avec Roslyn 4.0.1 et exécutés sous .NET 8 avec les énumérations du projet. Les autres scripts ont fait l’objet de contrôles statiques. Compilation Unity et HLSL dans URP, images, performances, sauvegardes en jeu et LAN à valider sur Windows.

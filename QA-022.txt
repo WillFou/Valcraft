@@ -1,0 +1,22 @@
+PASS: Unity version unchanged
+PASS: URP unchanged
+PASS: build version
+PASS: 66 C# scripts with meta
+PASS: 86 unique asset GUIDs
+PASS: no original file removed
+PASS: original shaders unchanged
+INFO: 29 original files changed, 10 added
+PASS: lexical delimiter balance in 26 scripts (not compilation)
+PASS: single sector generator
+PASS: absolute chunk generation and cache
+PASS: edits applied after procedural base
+PASS: isolated save version
+PASS: network wire version and deterministic seed
+PASS: custom seed field
+PASS: water and cave mesh paths
+PASS: procedural dragon and mine integration
+PASS: previous CS0136 fix retained
+PASS: Unity test dispatch and script marker
+PASS: 50000 model coordinate roundtrips and tile margin checks
+PASS: independent seed model: 4510 different starts among 10000 seeds
+NOT RUN: Unity compilation, C# tests, Perlin terrain, shaders, rendering, Windows scripts, performance or LAN transport.

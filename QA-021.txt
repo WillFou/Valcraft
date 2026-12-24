@@ -1,0 +1,10 @@
+VALCRAFT 0.21 — CONTROLES HORS UNITY
+
+PASS: integrite des fichiers historiques (aucune suppression), GUID uniques et fichiers .meta des nouveaux scripts.
+PASS: delimiteurs lexicaux de 16 fichiers C# modifies/ajoutes (ne verifie ni les types ni la compilation).
+PASS: correctif CS0136 0.17.1 preserve, fichiers de sauvegarde et de generation historiques inchanges.
+Comparaison 0.18: 15 fichiers existants modifies, 19 fichiers ajoutes avant ce rapport.
+PASS: 3000 cas dans un modele Python independant des conditions de fertilisation/reproduction/adoption.
+PASS: correspondance des quatre niveaux de qualite et bornes de secteurs (289/441). Reflets non rendus ici.
+PASS: 1000 encodages/decodages de trames 32 octets dans un modele Python independant. Aucun test de transport C# execute ici.
+NON EXECUTES: compilation Unity, scripts PowerShell, tests C# Unity, rendu et mesures GPU, tests de deux clients du jeu. Les tests de reference independants ne prouvent pas le fonctionnement du produit.

@@ -1,0 +1,168 @@
+ValCraft 0.32 · La baie des lanternes
+Candidat source Windows 64 bits, Unity 6000.6.3f1 et URP 17.6.0
+Base ValCraft-0.26-Route-des-sources.zip
+SHA-256 de la base 473cbfdd672501a31d18a863fe266588e5d24aa3633470dc2182d3e14bf9667e
+
+Cette livraison regroupe OCEANS-001, MACHINES-001, MULTIPLAYER-002 et GRAPHICS-003.
+COLONY-001 et STREAMING-001 restent reportés.
+
+1. CONTRÔLES STATIQUES EFFECTUÉS
+
+43 contrôles réussis avec l’archive de référence 0.26. Les deux contrôles
+comparatifs sont facultatifs si cette archive n’est pas disponible.
+299 fichiers dans le projet, dont 85 sources C#. Les 267 chemins de la base
+sont conservés, 25 fichiers modifiés et 32 ajoutés. Métadonnées antérieures
+et dépendances Unity inchangées. Les vérifications de texte incluent
+les branchements, les identifiants, les délimiteurs, les références locales
+de shaders et les lanceurs Windows. Elles ne prouvent pas la compilation.
+
+2. MODÈLES EXÉCUTÉS HORS UNITY
+
+CHECK-TIDES-032.py transpose des méthodes de placement, d’habillage des
+colonnes, de propagation du signal, de choix de rail et de transfert de stock
+en C++17. Le bruit du terrain est remplacé par des valeurs de test. La géométrie
+des coques, la surface du ponton et les accès sont contrôlés sur ces entrées.
+Le calcul de référence des circuits itère jusqu’à stabilisation.
+Les transferts se font successivement entre deux sacs et un coffre en mémoire.
+Ces essais ne testent ni la sérialisation Unity ni les sockets du jeu.
+
+10 004 graines, 30 012 épaves, 10 004 dispositions de flotte distinctes.
+240 coques inspectées en entier, 16 balayages de récifs synthétiques.
+10 000 circuits de 128 cases et 100 000 opérations de transfert.
+Le modèle antérieur CHECK-MAZES-026.py contrôle encore les sanctuaires
+de la version actuelle. Il suppose un sol plat dans leur emprise.
+10 004 graines, 30 012 sanctuaires, 12 446 topologies et six ordres de runes.
+
+3. ARCHIVE
+
+Lecture CRC, comparaison octet par octet après extraction, puis réexécution
+des trois scripts sur l’extraction vierge. Les résultats doivent être identiques.
+Le répertoire racine est ValCraft-0.32.
+
+4. RESTE À VALIDER
+
+Unity, le compilateur C#, Windows et le pilote graphique cible ne sont pas
+disponibles dans l’environnement de préparation. Aucun build, import de scène,
+shader compilé, essai Play, test TCP du Player ou relevé de FPS n’est déclaré
+validé. Les cinq suites disponibles sont WORLDGEN, TRAIL, LAN, TIDES et COOP.
+Lancer BUILD-AND-TEST-032.cmd avec le projet fermé. Le fichier PLAN-TEST-032.md
+détaille 24 parcours P0 et 12 essais P1, y compris les deux postes physiques.
+
+5. SORTIE DES OUTILS HORS MOTEUR
+
+PASS static: Editor 6000.6.3f1 and bundle 0.32
+PASS static: URP 17.6.0 and prebuild configuration
+PASS static: 85 C# scripts with metadata
+PASS static: 106 unique asset identifiers
+PASS static: Game component linked to scene
+PASS static: lexical delimiters in 100 C# and shader files
+PASS static: Block member names resolved; unknown []
+PASS static: ScreenMode member names resolved; unknown []
+PASS static: MenuAction member names resolved; unknown []
+PASS static: Tool member names resolved; unknown []
+PASS static: Mechanism member names resolved; unknown []
+PASS static: LanOp member names resolved; unknown []
+PASS static: Order member names resolved; unknown []
+PASS static: scope regression and lighting call
+PASS static: route generation and world edit guards
+PASS static: progress restoration, edit guards and chest wiring
+PASS static: save version and isolated folder
+PASS static: LAN seed, protocol, locks and save guard
+PASS static: 14 dragon profile entries in each table
+PASS static: crossing, power levels and customization wiring
+PASS static: input and menu dispatch
+PASS static: waterfall mesh and shader, obsolete mine mask removed
+PASS static: WORLDGEN test marker and command
+PASS static: TRAIL test marker and command
+PASS static: LAN test marker and command
+PASS static: TIDES test marker and command
+PASS static: COOP test marker and command
+PASS static: Windows build marker and launcher
+PASS static: ocean generation and loot wiring
+PASS static: dock and machine inputs
+PASS static: device reservations, collision, supply and signal path
+PASS static: host save and shared game dispatch
+PASS static: peer version, mode and seed and both receive paths
+PASS static: packet and world limits
+PASS static: local shader includes resolve, volume metadata present
+PASS static: quality bounds, volume lighting, water and plant hooks
+PASS static: Windows CRLF command files
+PASS static: LAN flags and substring lengths
+PASS static: upper bound on initial adventure snapshot: 7212 packets
+PASS static: world lock, shared waypoint, host fishing and guest replay
+PASS static: local links in current guides
+PASS static: all original 0.26 paths retained
+PASS static: existing metadata and packages preserved
+Inventory: 25 original files changed, 32 files added
+NOT RUN by this script: C# build, Unity, Windows, shader compilation, play tests, LAN and performance.
+
+PASS model: 10004 seeds, 30012 wrecks, 50 pier positions, 10004 distinct ship arrangements.
+PASS model: 240 full hulls, 16 synthetic reef passes, waterline and clearance.
+PASS model: 10000 circuits x 128 cells vs independent fixed point, rail junction, turn and terminus.
+PASS model: 100000 serialized transfers, one shared gem conserved; full bag refused.
+
+PASS model: 10004 seeds, 30012 temples, 12446 distinct maze layouts, 6 rune orders, 12 village plan values.
+PASS model: 25 rooms connected, 24 links, doors sealed then reachable, repeatability, wrong input reset, 2 NPC spots and 4 building doors per test.
+
+6. FICHIERS MODIFIÉS
+
+Assets/Editor/ValcraftBuild.cs
+Assets/Resources/Lake.shader
+Assets/Resources/ValcraftAtmosphere.hlsl
+Assets/Resources/ValcraftWind.hlsl
+Assets/Resources/Valley.shader
+Assets/Valcraft/ChunkMesh.cs
+Assets/Valcraft/Explorer.cs
+Assets/Valcraft/Game.Check.cs
+Assets/Valcraft/Game.Graphics.cs
+Assets/Valcraft/Game.GraphicsParticles.cs
+Assets/Valcraft/Game.Inventory.cs
+Assets/Valcraft/Game.Lan.cs
+Assets/Valcraft/Game.Life.cs
+Assets/Valcraft/Game.Map.cs
+Assets/Valcraft/Game.UI.cs
+Assets/Valcraft/Game.Worlds.cs
+Assets/Valcraft/Game.cs
+Assets/Valcraft/LanTransport.cs
+Assets/Valcraft/Valley.Generation.cs
+Assets/Valcraft/Valley.Nature.cs
+Assets/Valcraft/Valley.Route.cs
+Assets/Valcraft/Valley.World.cs
+Assets/Valcraft/Valley.cs
+ProjectSettings/ProjectSettings.asset
+README.md
+
+7. FICHIERS AJOUTÉS
+
+Assets/Resources/ValcraftVolume.hlsl
+Assets/Resources/ValcraftVolume.hlsl.meta
+Assets/Valcraft/Game.CheckCoop.cs
+Assets/Valcraft/Game.CheckCoop.cs.meta
+Assets/Valcraft/Game.CheckTides.cs
+Assets/Valcraft/Game.CheckTides.cs.meta
+Assets/Valcraft/Game.Coop.cs
+Assets/Valcraft/Game.Coop.cs.meta
+Assets/Valcraft/Game.CoopPlay.cs
+Assets/Valcraft/Game.CoopPlay.cs.meta
+Assets/Valcraft/Game.CoopSea.cs
+Assets/Valcraft/Game.CoopSea.cs.meta
+Assets/Valcraft/Game.DepthLight.cs
+Assets/Valcraft/Game.DepthLight.cs.meta
+Assets/Valcraft/Game.Dock.cs
+Assets/Valcraft/Game.Dock.cs.meta
+Assets/Valcraft/Game.Machines.cs
+Assets/Valcraft/Game.Machines.cs.meta
+Assets/Valcraft/Game.Ocean.cs
+Assets/Valcraft/Game.Ocean.cs.meta
+Assets/Valcraft/MachineGrid.cs
+Assets/Valcraft/MachineGrid.cs.meta
+Assets/Valcraft/Valley.Ocean.cs
+Assets/Valcraft/Valley.Ocean.cs.meta
+BUILD-AND-TEST-032.cmd
+CHECK-TIDES-032.py
+LAN-032.cmd
+LAN-032.md
+PLAN-TEST-032.md
+QA-032.txt
+TEST-032.cmd
+VERIFY-032.py

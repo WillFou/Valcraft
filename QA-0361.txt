@@ -1,0 +1,46 @@
+VALCRAFT 0.36.1 · BARRE DE DIX CASES
+
+Essai en deux minutes
+
+1. Reprends ton monde 0.36. À pied, choisis Complète avec Retour arrière
+   ou le bouton Interface de la pause. La barre reste centrée et compte
+   dix cases de largeur identique. Un outil équipé conserve sa place à part.
+2. En Créatif, tu disposes déjà de douze matériaux. Sélectionne le premier,
+   puis avance à la molette jusqu'au onzième. Le deuxième matériau occupe
+   désormais la case 1 et le onzième occupe la case 0. Le trait sous la
+   barre avance. Appuie sur 1 et 0 pour vérifier les deux positions.
+3. Dépasse la dernière pile puis fais le trajet en sens inverse. La molette
+   passe du dernier objet au premier et réciproquement. Vérifie aussi le
+   choix par I et par clic molette sur un bloc disponible en solo.
+4. En Aventure, essaie un sac vide puis une seule pile. Dix cases restent
+   visibles. Une touche correspondant à une case vide conserve le choix.
+   Dépose la dernière pile dans un coffre et reprends-la.
+5. En Compacte, vérifie les cinq objets maximum. Maintiens Alt gauche pour
+   afficher les dix cases, puis relâche. En Discrète, la barre s'efface
+   deux secondes après la sélection. Sur le réseau, chaque joueur contrôle
+   sa propre barre dans les deux modes de jeu.
+
+Validation hors moteur
+
+  python Tests/test_hotbar.py
+  python Tests/run.py
+  python VERIFY-036.py
+
+Le premier test compile Game.Hud.cs et Workshop.cs avec le SDK .NET 8
+et C# 9. Il simule Unity, les entrées, les préférences et les appels
+de dessin. Il reprend aussi la vérification de sélection d'Explorer et
+le contrôle CheckFullBar du Player. Les tests couvrent 8 062 affichages
+de la barre complète, sur 860, 1 280 et 1 720 unités de largeur d'interface.
+Les sacs contiennent de 0 à 50 types d'objets. Les essais incluent les
+stocks discontinus, le clavier, le pavé numérique, le bouclage, les coffres,
+les quantités de quatre chiffres et la variante à douze matériaux du LAN.
+
+Le projet garde la génération 36, les fichiers de sauvegarde 0.36 et le
+protocole 36001. Les lanceurs de la série 036 restent valables.
+Depuis Windows, projet fermé, BUILD-AND-TEST-036.cmd compile et lance les
+suites du Player. La suite TIDES inclut un contrôle de la barre avec
+29 types d'objets et une capture dans Build/0361-Barre.png. Le stock, la
+sélection et le mode d'affichage du test sont ensuite restaurés.
+
+L'éditeur Unity et le Player Windows n'ont pas été lancés ici. Le rendu,
+la sensation de la molette et une session réelle à deux PC restent à vérifier.

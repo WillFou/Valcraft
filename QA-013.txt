@@ -1,0 +1,30 @@
+PASS: All G2 files retained
+PASS: Exactly 10 existing files changed; graphics, weather, recipes, dragon/farm systems, build and packages unchanged
+PASS: Explorer.cs only additive save field
+PASS: Valley.cs only additive save field
+PASS: Historical primary test source preserved except new dispatch
+PASS: Historical seeded-world assertions preserved for original chests; independent new counts added
+G2 SHA-256: 8d66a03bb2d6c39f5b507994a5ee97faf35cdbe06898f79fef3968c847387a28
+PASS: 63 unique Unity asset GUIDs and complete metadata
+PASS: Package JSON parses
+PASS: Balanced delimiters across 44 C# runtime files (lexical only)
+PASS: Only new world path generates sites, after original caches and before first save
+PASS: Single production generation call; no retrofit on load
+PASS: Load, discovery and chest opening hooks present
+PASS: Oracle parameters and safety hooks match source
+PASS: Journal keyboard, UI dispatch and approximate marker wired
+PASS: Dedicated Unity test and launcher present
+PASS: 54 synthetic structure/ramp combinations: floor, headroom, slope, bounds, chest sightline (independent model)
+PASS: 6000 synthetic discovery/reward transitions: idempotence and saved flags (independent model)
+LIMITATION: no C# compilation, Unity terrain, real player collision, graphics or performance executed; independent synthetic oracles and source checks only.
+
+Historical G2 offline checks rerun on 0.13 (without old exact-diff check):
+PASS: Package JSON parses
+PASS: 63 unique Unity asset GUIDs, asset metadata present
+PASS: balanced delimiters in 15 changed/new source files (lexical check only)
+PASS: Python climate reference constants match C#
+PASS: Python light oracle constants match C#
+PASS: 15678 independent Python climate assertions (seeds, regions, clear boundaries and determinism)
+PASS: 5000 independent Python oracle comparisons: exact equality (1210000 -> 132939 candidate pairs; 89.01% fewer on this synthetic input)
+PASS: band clamping and boundaries
+LIMITATION: Python reproductions and static checks only. Unity compilation, C# runtime tests, graphics/audio and performance not run.

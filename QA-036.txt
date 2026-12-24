@@ -1,0 +1,124 @@
+VALCRAFT 0.36 · LES GRANDES VALLÉES
+Contrôles du 19 décembre 2026 · Projet source Unity 6000.6.3f1
+Base de comparaison 0.35.2 · Interface allégée
+
+PÉRIMÈTRE
+
+Les mesures proviennent du code C# du générateur exécuté sous .NET 8.
+Tests/Relief/Compatibility.cs fournit les types mathématiques, une approximation
+de Mathf.PerlinNoise et les dépendances minimales hors moteur. Le même modèle
+de bruit a servi aux deux versions. Les valeurs sont indicatives pour Unity.
+Les repères de départ sont déterminés par la graine avant le calcul du relief.
+
+Unity et le Player Windows n'ont pas été lancés ici. L'import, la compilation
+dans l'éditeur, les shaders, l'affichage, les performances, le jeu à la souris
+et au clavier et la coopération sur deux PC restent à valider.
+
+MESURES EXHAUSTIVES DU RELIEF
+
+Les graines 1 à 50 ont été parcourues bloc par bloc. Chaque carte mesure
+2 048 × 2 048 colonnes. Chaque version totalise 209 715 200 positions.
+La moyenne donne le même poids à chaque monde. Tous les chiffres du tableau
+sont des pourcentages. Le terrain est celui de Valley.Relief avant les
+constructions du joueur. Une colonne est en eau si le sol est sous Y 16.
+
+Indicateur                       0.35.2      0.36     Objectif 0.36
+Eau du monde                      35,91     15,04          15
+Eau à 200 blocs du départ         27,10      0,82        < 10
+Carré sec de 17 × 17               5,89     37,69        ≥ 30
+Carré sec de 33 × 33               0,43     18,36        ≥ 12
+Carré sec de 49 × 49               0,04      7,30        ≥  5
+
+Pour chaque dimension, le dénominateur est le nombre de centres possibles
+dont le carré tient entièrement dans le monde. Chaque case du carré doit être
+sèche. L'écart entre le sol le plus haut et le plus bas doit être de quatre
+blocs au plus. Les carrés peuvent se recouvrir. Cet indicateur décrit le sol
+et ne tient pas compte des arbres, coffres ou bâtiments. La prairie de départ
+fait l'objet d'un contrôle distinct portant aussi sur les obstacles.
+
+Classe de terrain                 0.36      Cible
+Lacs                              5,06       5
+Rivières                          4,01       4
+Mer                               5,98       6
+Rives                             5,06       5
+Plaines                          29,80      30
+Vallées                          15,21      15
+Collines                         24,97      25
+Montagnes                         7,89       8
+Sommets                           2,02       2
+
+Les reliefs sont exclusifs. Les parts de la mer, des rivières et des lacs
+sont incluses dans l'eau totale. Les arrondis peuvent décaler les sommes.
+La version de référence ne distinguait pas ces classes. Le fichier 0.35.2
+contient uniquement les indicateurs comparables.
+
+Les climats constituent un classement indépendant, calculé sur toute la
+surface par Region. Parts obtenues et objectifs entre parenthèses en %.
+Tempéré 55,24 (55)    Forêt 15,01 (15)       Neige 11,93 (12)
+Désert   7,90  (8)    Tropical 5,95 (6)      Volcan 3,97  (4)
+
+Les cibles s'appliquent aux moyennes. Parmi les 50 graines, l'eau couvre
+12,40 % du monde 42 et 17,95 % du monde 37. Le monde 29 est à 15,00 %.
+L'eau dans un disque de rayon 200 autour du départ varie de 0,62 à 1,05 %.
+Les positions aptes à un carré de 33 × 33 vont de 14,74 à 21,35 %.
+Une seconde série, graines 51 à 100 avec un pas de quatre blocs, a donné
+14,79 % d'eau, 29,98 % de plaines et 15,21 % de vallées.
+
+Fichiers des mesures, avec séparateur virgule et décimales au point
+  Tests/Relief/mesures-0352.csv
+  Tests/Relief/mesures-036.csv
+La ligne mean est la moyenne. water200 mesure le disque de départ. flat17,
+flat33 et flat49 correspondent aux carrés secs. La ligne de chaque graine
+est indépendante des résultats des contrôles du Player.
+
+CONTRÔLES EXÉCUTÉS HORS UNITY
+
+• Départs des graines 1 à 500. Contrôle de chacune des 4 096 colonnes de
+  la prairie à Y 25, terre en dessous et espace libre, pose autorisée à Y 26,
+  chemin continu à pied, bois, crête, accès sec à la berge et eau navigable
+  à portée d'un lancer vers le sud.
+• Parcours courant .NET, grille de 50 graines au pas de quatre, 50 prairies,
+  dix mondes de référence et 3 801 contrôles supplémentaires réussis.
+  Le détail du parcours est dans Tests/Relief/validation-036.txt. Les lignes
+  LOWLANDS de ce fichier utilisent le modèle .NET et une maille de 4 blocs.
+• Vérifications des trésors, de la mine, des cinq arrivées, des épaves et
+  du ponton, du passage sur glace, des accès aux salles et coffres avant et
+  après ouverture, de six expéditions par monde de référence, des habitats,
+  des ruines et de la reconstruction en mémoire après modification.
+• Transport TCP local en Créatif et en Aventure, refus d'une graine différente.
+  En complément, deux processus .NET sur la même machine ont échangé la pose
+  et le retrait d'un bloc sur les graines 42, −999 et 32021 en Aventure.
+• Suites hors moteur de glace et de casse par coups réussies.
+• Analyse syntaxique C# 9 sous les symboles Windows puis Windows et éditeur.
+  Les vérifications statiques portent aussi sur les métadonnées et les liens.
+• Atlas HTML ouvert hors ligne dans Chromium. Quatre graines, deux échelles,
+  filtre 33 × 33 et curseur commun vérifiés. Plan de 98 fiches distinctes,
+  navigation et conservation d'un verdict au rechargement vérifiées.
+  Aucun test manuel du jeu n'a été coché.
+
+REPRODUIRE LES VÉRIFICATIONS EN 0.36
+
+Depuis le dossier du projet, avec Python 3 et le SDK .NET 8 si nécessaire.
+
+  python VERIFY-036.py
+  python Tests/run.py
+  dotnet run -c Release --project Tests/Relief
+  dotnet run -c Release --project Tests/Relief -- --homes 500
+  dotnet run -c Release --project Tests/Relief -- 50 1
+
+La dernière commande effectue la mesure exhaustive 0.36 et produit le CSV
+sur la sortie standard. Le parcours courant sans argument est plus court.
+Il contrôle les écarts aux moyennes visées, à un point près pour l'eau et
+à un point et demi pour chaque classe de terrain et de climat. Il vérifie
+aussi le seuil local d'eau et les trois seuils de surfaces planes.
+
+VALIDER SOUS WINDOWS
+
+Projet fermé dans Unity, BUILD-AND-TEST-036.cmd compile puis lance WORLDGEN,
+TRAIL, LAN, TIDES et COOP. TEST-036.cmd les relance sur un Player existant.
+Consulter Logs et les lignes LOWLANDS de WORLDGEN pour les mesures du moteur
+au pas de quatre blocs sur les graines de contrôle. Les seuils de cette suite
+tolèrent les variations entre les mondes individuels.
+Le plan ValCraft-0.36-Plan-de-tests.html commence par GV01 à GV08. La carte
+ValCraft-0.36-Atlas.html illustre les mesures hors moteur. Pour une session
+sur deux ordinateurs, consulter LAN-036.md et utiliser la 0.36 des deux côtés.

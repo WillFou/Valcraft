@@ -1,0 +1,26 @@
+PASS: All 0.14 project files retained
+PASS: Exactly 8 existing files changed; world generator, save IO, block IDs, recipes, dragon/expedition/weather code and old shaders preserved
+PASS: Original stock and recipe implementation retained before additive batch method
+PASS: Historical Unity test unchanged except new dispatch
+0.14 SHA-256: 2ecb95081c5c822ada871223b4555ba2b7eeca483e522aa9e17534392abe80e0
+PASS: Full preflight before debit/write, one terrain refresh and ordinary save
+PASS: World bounds, water, ground, empty volume, actors, plots and material guards
+PASS: No material debit before complete batch validation
+PASS: Preview intercepts ordinary block interactions
+PASS: Lock, release and explicit confirmation input routes
+PASS: World switch and pause clear pending plans
+PASS: Catalog, menu routing, preview HUD and resource cleanup
+PASS: Single ghost mesh draw integrated in existing guide path
+PASS: Color reuses atlas and style byte, both bed halves updated
+PASS: Unity recipe and launcher present (not executed)
+PASS: Unique Unity metadata and new assets paired
+  Chalet des aventuriers: 5x6x6, 113 cells, 111 objects, Bed=1, Cedar=12, Chair=1, Door=1, Lamp=1, Planks=56, Roof=34, Stairs=1, Table=1, Window=3
+  Belvédère du Val: 5x5x6, 61 cells, 61 objects, Brick=6, Cedar=12, Planks=40, Shale=1, Sunstone=2
+  Jardin des lucioles: 5x5x2, 40 cells, 40 objects, Blossom=1, Fence=11, Lamp=2, Meadow=14, Pavers=5, Pine=1, Soil=6
+  Halle des dragons: 7x6x6, 92 cells, 92 objects, Cedar=16, Lamp=2, Planks=35, Roof=35, Roost=1, Stairs=1, Sunstone=2
+  Salon de lecture: 5x5x5, 60 cells, 60 objects, Bookshelf=3, Cedar=12, Chair=2, Lamp=1, Parquet=20, Planks=20, Stairs=1, Table=1
+  Terrasse du soleil: 5x4x2, 28 cells, 28 objects, Chair=2, Fence=7, Lamp=2, Pavers=15, Stairs=1, Table=1
+PASS: Six source-derived templates, 24 rotations, unique cells, bounds, paired furniture and material counts
+PASS: 6,000 independent placement/stock scenarios (valid, obstructed, unsafe, unsupported and insufficient)
+PASS: 40 direction/paired-half/fabric combinations fit original style byte
+LIMITATION: source and Python reference checks only. C# and Unity were not executed.

@@ -1,0 +1,6 @@
+PASS independent model: 10 bounded, ground-connected geometry variants
+PASS independent model: 1000 synthetic footprint cases (456 accepted, 544 refused)
+PASS static wiring: creation, preflight, limits, lifecycle, F8, Unity check and CS0136 fix
+PASS comparison: 7 existing files modified; 197 unchanged; no file deleted
+PASS unchanged: original terrain generation, shaders, data formats, quests, dragon, recipes, and previous check scripts
+NOT RUN: Unity compilation, C# runtime checks, actual terrain generation and visual/performance measurements

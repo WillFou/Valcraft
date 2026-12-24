@@ -1,0 +1,38 @@
+ValCraft 0.36.3 · Créatif illimité
+
+Prise en main
+
+1. Sauvegarder avec F5 et rouvrir le même monde Créatif de la série 0.36.
+   D01 vérifie la persistance du nom, du foulard rouge, du stade et de la complicité.
+2. Appuyer sur I et compter 7 × 7 ressources et 4 × 4 outils. Choisir un nid
+   et le poser plusieurs fois. Prendre le ballon et utiliser B sans fabrication.
+3. Vérifier les dix cases fixes dans les trois profils. Parcourir les 49 objets
+   avec la molette, y compris en équipant un outil. Vérifier les raccourcis 1 à 0.
+4. Déposer 1 puis 64 diamants dans un coffre vide. Sauvegarder et relancer.
+   Vérifier les 65 diamants puis retirer la pile. Le sac reste illimité.
+5. Contrôler F1, le troc, les repas et les plans. Les conditions de progression
+   des dragons, les sites protégés et les contraintes de placement restent actives.
+6. Dans une nouvelle Aventure, vérifier le sac vide et le coût des recettes.
+7. Utiliser deux Players 0.36.3 en Créatif temporaire. Vérifier la pose d’un lit,
+   d’une porte et d’une zone, puis comparer les deux vues. Les activités de ferme
+   et l’élevage restent hors de ce mode temporaire.
+
+Contrôles exécutés hors Unity
+
+Tests/test_creative.py       491 424 contrôles du catalogue et des règles du sac
+Tests/test_creative_lan.py     1 487 contrôles de pose et de réplication simulée
+Tests/test_hotbar.py          24 696 configurations de barre
+Tests/run.py                  16 531 contrôles de casse et 512 phases hivernales
+Tests/Relief                   3 801 contrôles de terrain et de réseau local
+
+Ces scripts utilisent le code du jeu et des doublures de certaines API Unity.
+Le contrôle syntaxique Roslyn et VERIFY-036.py complètent ces vérifications.
+
+À vérifier avec Unity 6000.6.3f1 sur Windows
+
+Lancer BUILD-AND-TEST-036.cmd pour compiler puis exécuter les suites du Player.
+Contrôler dans Build les captures 0363-Sac.png, 0363-Complete.png,
+0363-Compacte.png, 0363-Discrete.png et 0363-Ballon.png.
+La compilation du projet complet, le rendu et un essai sur deux postes physiques
+restent à effectuer. Le plan autonome ValCraft-0.36.3-Plan-de-tests.html
+reprend au D01 et inclut les contrôles CR01 à CR05.

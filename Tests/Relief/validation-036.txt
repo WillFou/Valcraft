@@ -1,0 +1,21 @@
+LOWLANDS 1 water=15.60% water200=0.73% plains=27.79% valleys=13.26% flat17=34.71% flat33=15.97% flat49=6.06%
+PASS seed 1, 6 expeditions, 12 habitats
+LOWLANDS 42 water=12.38% water200=0.75% plains=29.33% valleys=16.77% flat17=38.87% flat33=19.22% flat49=8.00%
+PASS seed 42, 6 expeditions, 14 habitats
+LOWLANDS -1 water=15.28% water200=0.84% plains=30.76% valleys=15.49% flat17=39.21% flat33=20.47% flat49=9.16%
+PASS seed -1, 6 expeditions, 12 habitats
+LOWLANDS 22021 water=14.35% water200=0.88% plains=30.08% valleys=13.65% flat17=37.33% flat33=18.06% flat49=7.01%
+PASS seed 22021, 6 expeditions, 13 habitats
+LOWLANDS 32021 water=13.88% water200=0.74% plains=30.59% valleys=14.47% flat17=38.25% flat33=19.23% flat49=7.66%
+PASS seed 32021, 6 expeditions, 13 habitats
+LOWLANDS 32001 water=13.67% water200=0.95% plains=33.28% valleys=14.55% flat17=40.09% flat33=20.95% flat49=8.57%
+PASS seed 32001, 6 expeditions, 14 habitats
+LOWLANDS 20261215 water=15.17% water200=0.89% plains=28.75% valleys=14.66% flat17=35.20% flat33=16.79% flat49=6.84%
+PASS seed 20261215, 6 expeditions, 13 habitats
+LOWLANDS 20261216 water=14.66% water200=0.78% plains=29.59% valleys=15.08% flat17=37.26% flat33=18.74% flat49=8.16%
+PASS seed 20261216, 6 expeditions, 13 habitats
+LOWLANDS -2147483648 water=13.75% water200=0.60% plains=32.60% valleys=15.11% flat17=40.48% flat33=21.32% flat49=9.03%
+PASS seed -2147483648, 6 expeditions, 12 habitats
+LOWLANDS 2147483647 water=13.79% water200=0.65% plains=31.46% valleys=15.09% flat17=38.48% flat33=18.08% flat49=7.35%
+PASS seed 2147483647, 6 expeditions, 13 habitats
+PASS 50 meadows + 10 reference worlds, 3801 additional checks including TCP loopback

@@ -1,0 +1,22 @@
+ValCraft 0.35.2 · Interface allégée
+
+Le parcours de jeu reste en attente au cas 12.13. Aucun verdict manuel n’a été saisi.
+
+Contrôles de développement hors du moteur
+
+• Un banc temporaire a compilé Game.Hud.cs en C# 9 avec le SDK .NET 8.0.408. Les appels au dessin, les entrées, le temps, le stock et les préférences ont été simulés. Les contrôles portent sur les commandes de dessin émises. Ils ne mesurent pas le rendu des pixels dans Unity.
+• Sur 860, 1 280 et 1 720 unités de largeur d’interface, 3 825 sélections couvrent des sacs de 1 à 50 blocs. L’ordre circulaire, la limite de cinq blocs, la présence du bloc sélectionné et l’absence de doublon sont contrôlés. Le sac vide est vérifié séparément.
+• Autres cas simulés réussis — défilement des trois modes, préférence invalide, Alt gauche, délai de deux secondes, icône de pioche, frappe, zoom, appels au viseur et à la jauge, coffre, dragon, pêche, barque, monture et différence entre les listes de blocs des deux modes LAN.
+• Le plan HTML conserve 90 cas, dont 36 du plan 0.32. Les contrôles locaux dans Chromium couvrent le sommaire replié, sa réouverture, la recherche de I01 et le retour du bilan sur quatre largeurs de 390 à 3 440 pixels. Le plan possède sa propre sauvegarde locale, séparée de la version 0.35.1.
+• Les contrôles reproductibles du projet se lancent avec python Tests/run.py et python VERIFY-035.py. Le second script accepte aussi le chemin de l’archive 0.35.1 pour la comparaison.
+
+À vérifier sur la machine de jeu
+
+Import et compilation du projet complet, rendu réel, lisibilité, sensation à la souris, sauvegardes et communication entre deux joueurs. Aucun exécutable Windows ni éditeur Unity n’a été lancé ici.
+
+Synthèse des contrôles complémentaires
+
+PASS Winter.cs : 512 phases, 483840 columns, 6 braking simulations
+PASS Mining.cs : 16531 checks
+PASS syntaxe C# pour 92 fichiers, tests externes compris
+47 contrôles statiques réussis, avec comparaison à la 0.35.1

@@ -1,0 +1,14 @@
+PASS: Package JSON parses
+PASS: 60 unique Unity asset GUIDs, asset metadata present
+PASS: balanced delimiters in 15 changed/new source files (lexical check only)
+PASS: Python climate reference constants match C#
+PASS: Python light oracle constants match C#
+PASS: 15678 independent Python climate assertions (seeds, regions, clear boundaries and determinism)
+PASS: 5000 independent Python oracle comparisons: exact equality (1210000 -> 132939 candidate pairs; 89.01% fewer on this synthetic input)
+PASS: band clamping and boundaries
+PASS: all G1 files retained
+PASS: G1 diff limited to approved 11 existing files (no save/world/gameplay model changes)
+PASS: historical test suite byte-identical except new dispatch
+Changed existing files: Assets/Resources/Creature.shader, Assets/Resources/Dawn.shader, Assets/Resources/Lake.shader, Assets/Resources/ValcraftAtmosphere.hlsl, Assets/Resources/Valley.shader, Assets/Valcraft/ChunkMesh.cs, Assets/Valcraft/Game.Check.cs, Assets/Valcraft/Game.Graphics.cs, Assets/Valcraft/Game.UI.cs, Assets/Valcraft/Game.cs, README.md
+G1 SHA-256: 38809e65724bbfe4ce9df225193435a8749e28e4ebef638fb89da70df55cf45b
+LIMITATION: Python reproductions and static checks only. Unity compilation, C# runtime tests, graphics/audio and performance not run.

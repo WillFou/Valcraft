@@ -1,0 +1,26 @@
+PASS: All 0.15 project files retained
+PASS: Only nine existing files modified; terrain, block IDs, shaders, dragon, expedition and weather implementations retained
+PASS: Original save writer unchanged
+PASS: Workshop differs only by reward grant method; recipe and existing stock rules byte-identical
+PASS: Historical tests unchanged except new dispatch
+0.15 SHA-256: a69b8d53be48a59af885930ec351211bc48362d3d7cfc75ed58fde7abd882fd9
+PASS: 13 stable quest IDs from C# catalog
+PASS: Three quest categories, 5/4/4 cards
+PASS: All targets positive; every reward a finite existing block in both modes
+PASS: Unique quest names
+PASS: Catalog matches counter cap Harvest
+PASS: Catalog matches counter cap Place
+PASS: Catalog matches counter cap Craft
+PASS: Catalog matches counter cap Plan
+PASS: Additive JSON-compatible quest state; save version retained
+PASS: Input, journal screen and HUD statically connected
+PASS: Dedicated Unity test entry and runner present (not executed)
+PASS: Unity metadata QuestJournal.cs
+PASS: Unity metadata Game.Quests.cs
+PASS: Unity metadata Game.CheckQuests.cs
+PASS: No duplicate Unity asset GUIDs
+PASS: 28 independent availability configurations and unavailable claim/track refusals
+PASS: 52 independent exact reward-capacity/duplicate/round-trip boundary cases
+PASS: 10,000 independent randomized transitions, including claim refusals and isolation
+Model successful unique claims: 40 ; refused claim attempts: 1366
+OFFLINE CHECKS PASSED. Unity/C# compilation and gameplay not executed.

@@ -1,0 +1,68 @@
+ValCraft 0.35.1 · Casse par coups en solo
+
+Vérifications effectuées hors du moteur avec le SDK .NET 8.0.408.
+
+• Tests/run.py compile la logique de Mining.cs et Winter.cs avec les énumérations du jeu. Les essais couvrent les matériaux, les outils adaptés ou non, le nombre exact de coups, les intervalles entre deux clics, les changements de cible, les zones et la remise à zéro après récolte.
+• Une simulation complémentaire a exécuté le gestionnaire de clics de Game.Mining.cs, le stock de Workshop.cs et les méthodes de modification du terrain avec des entrées, une grille et des services Unity simulés. Le banc temporaire est distinct des tests fournis.
+• À 20, 30, 60, 144 et 240 images par seconde simulées, dix secondes de maintien donnent un seul coup. Le relâchement conserve la progression. Le sixième clic à la main sur l’ardoise donne un bloc et un seul. Le maintien après la casse laisse le bloc suivant intact.
+• Autres cas simulés réussis — coups rapides, changement d’outil ou de cible, perte de visée, pause, reprise après un menu, coffre plein, sac plein, zone protégée, ouverture d’un coffre, pose d’un bloc, outil hors récolte, récolte de neuf blocs, casse instantanée en Créatif et priorité des règles Aventure.
+• Le contrôle statique compare le projet à la livraison 0.35 et vérifie les ressources et les fichiers de configuration. L’analyse syntaxique C# couvre les scripts Unity et les tests hors moteur.
+
+À vérifier sous Windows avec Unity 6000.6.3f1 — import et compilation complète, rendu et son des impacts, essais souris réels, sauvegardes et LAN. BUILD-AND-TEST-035.cmd lance les cinq suites dans le Player. La suite TIDES inclut un essai de récolte à la pioche. Aucun Player Windows ni éditeur Unity n’a été exécuté ici.
+
+Résultats des contrôles isolés
+
+PASS Winter.cs : 512 phases, 483840 columns, 6 braking simulations
+PASS Mining.cs : 16531 checks
+PASS input and stock simulation: 67 assertions
+PASS C# syntax for 91 scripts including offline tests
+
+Vérifications de structure
+
+PASS static: Editor 6000.6.3f1 and bundle 0.35.1
+PASS static: URP 17.6.0 and prebuild configuration
+PASS static: 89 C# scripts with metadata
+PASS static: 112 unique asset identifiers
+PASS static: Game component linked to scene
+PASS static: lexical delimiters in 106 C# and shader files
+PASS static: Block member names resolved; unknown []
+PASS static: ScreenMode member names resolved; unknown []
+PASS static: MenuAction member names resolved; unknown []
+PASS static: Tool member names resolved; unknown []
+PASS static: Mechanism member names resolved; unknown []
+PASS static: LanOp member names resolved; unknown []
+PASS static: Order member names resolved; unknown []
+PASS static: scope regression and lighting call
+PASS static: route generation and world edit guards
+PASS static: progress restoration, edit guards and chest wiring
+PASS static: save version and isolated folder
+PASS static: LAN seed, protocol, locks and save guard
+PASS static: 14 dragon profile entries in each table
+PASS static: crossing, power levels and customization wiring
+PASS static: input and menu dispatch
+PASS static: waterfall mesh and shader, obsolete mine mask removed
+PASS static: WORLDGEN test marker and command
+PASS static: TRAIL test marker and command
+PASS static: LAN test marker and command
+PASS static: TIDES test marker and command
+PASS static: COOP test marker and command
+PASS static: Windows build marker and launcher
+PASS static: ocean generation and loot wiring
+PASS static: dock and machine inputs
+PASS static: device reservations, collision, supply and signal path
+PASS static: host save and shared game dispatch
+PASS static: peer version, mode and seed and both receive paths
+PASS static: packet and world limits
+PASS static: local shader includes resolve, volume metadata present
+PASS static: quality bounds, volume lighting, water and plant hooks
+PASS static: Windows CRLF command files
+PASS static: LAN flags and substring lengths
+PASS static: upper bound on initial adventure snapshot: 7212 packets
+PASS static: world lock, shared waypoint, host fishing and guest replay
+PASS static: local links in current guides
+PASS static: click mining, idle tracking and Player test
+PASS static: removed obsolete hold prompts
+PASS static: all baseline paths retained
+PASS static: existing metadata and packages preserved
+Inventory: 15 original files changed, 1 files added
+NOT RUN by this script: C# build, Unity, Windows, shader compilation, play tests, LAN and performance.

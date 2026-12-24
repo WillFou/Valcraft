@@ -1,0 +1,22 @@
+Valcraft 0.17 - offline verification; no Unity compilation, rendering or performance measurement.
+PASS: All 0.16 files retained
+PASS: Only 15 existing files changed
+PASS: World generation, chunk geometry, inventory, saves, progression, historical main test, packages and project settings byte-identical
+0.16 SHA-256: aaa3258159f2bf0c8d3f604a9778553c4c4dc9c5157fac23b9dfc910ea68877e
+PASS: Unique asset GUIDs
+PASS: Shader and include metadata present
+PASS: Local includes resolve; shader program delimiters and conditional directives balanced
+PASS: One wind function used by visible, shadow and depth passes
+PASS: Matching cutout threshold in three passes
+PASS: Depth-only passes on opaque world and creature shaders
+PASS: Depth request gated by profile, detail and water; original override restored
+PASS: Water samples depth only in advanced nearby path
+PASS: Two new menu buttons wired to real toggles
+PASS: Visual options use PlayerPrefs; tests do not persist settings
+PASS: Unity recipe extends actual graphics check and captures comparison
+PASS: Protected emissive and vegetation tile sets excluded
+PASS: 256 tile/pattern combinations have bounded modulation and zero mean before clipping
+PASS: 65536 synthetic subpixels preserve alpha and protected colors (independent model)
+PASS: 20000 wind cases: rooted, bounded and inside original voxel footprint (independent model)
+PASS: 10000 perspective-depth and shoreline bounds (independent model)
+OFFLINE CHECKS PASSED

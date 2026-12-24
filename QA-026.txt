@@ -1,0 +1,64 @@
+ValCraft 0.26 · La route des sources
+Candidat source issu de ValCraft-0.22-WORLDGEN-001.zip
+Référence du projet Unity 6000.6.3f1, URP 17.6.0, Windows 64 bits
+
+RÉSULTATS HORS MOTEUR
+
+25 contrôles statiques réussis, avec comparaison à la base 0.22.
+74 fichiers C# accompagnés de leurs métadonnées. Aucun fichier de la base retiré.
+Les contrôles portent sur le texte et les fichiers du projet. Ils ne compilent pas le C#.
+
+Le modèle géométrique a testé 10 004 graines et 30 012 sanctuaires, dont
+12 446 topologies distinctes. Les six ordres de runes ont été rencontrés.
+Chaque essai vérifie l’accès aux 25 salles, les 24 liaisons, le verrouillage
+et l’ouverture des deux passages, les positions des deux interlocuteurs et
+les entrées des quatre maisons. La sonde transpose en C++17 des méthodes
+entières extraites du code C#. Elle suppose un sol plat dans les emprises.
+Elle ne reproduit ni le bruit de Perlin de Unity, ni le moteur de collisions.
+
+À VALIDER SOUS WINDOWS
+
+La compilation C# et des shaders, l’import Unity, le rendu URP, les captures,
+les performances et les sessions LAN restent à vérifier. Aucun exécutable
+Windows ni journal de succès Unity n’est fourni. Les suites WORLDGEN, TRAIL
+et LAN sont livrées avec les lanceurs de compilation et de test.
+Le plan manuel comporte 17 cas P0 et 10 cas P1.
+
+Le LAN reste une session créative temporaire à deux avec la graine 26021.
+La campagne et les œufs sont réservés au solo. Les sauvegardes 0.26 utilisent
+Mondes-026 sans migration des versions précédentes.
+
+SORTIE DE VERIFY-026.py
+
+PASS static: Editor 6000.6.3f1 and bundle 0.26
+PASS static: URP 17.6.0 and prebuild configuration
+PASS static: 74 C# scripts with metadata
+PASS static: 94 unique asset identifiers
+PASS static: Game component linked to scene
+PASS static: lexical delimiters in 88 C# and shader files
+PASS static: Block member names resolved; unknown []
+PASS static: ScreenMode member names resolved; unknown []
+PASS static: MenuAction member names resolved; unknown []
+PASS static: Tool member names resolved; unknown []
+PASS static: scope regression and lighting call
+PASS static: route generation and world edit guards
+PASS static: progress restoration, edit guards and chest wiring
+PASS static: save version and isolated folder
+PASS static: LAN seed, protocol, locks and save guard
+PASS static: 14 dragon profile entries in each table
+PASS static: crossing, power levels and customization wiring
+PASS static: input and menu dispatch
+PASS static: waterfall mesh and shader, obsolete mine mask removed
+PASS static: WORLDGEN test marker and command
+PASS static: TRAIL test marker and command
+PASS static: LAN test marker and command
+PASS static: Windows build marker and launcher
+PASS static: all original 0.22 paths retained
+PASS static: existing metadata and packages preserved
+Inventory: 34 original files changed, 23 files added
+NOT RUN by this script: C# build, Unity, Windows, shader compilation, play tests, LAN and performance.
+
+SORTIE DE CHECK-MAZES-026.py
+
+PASS model: 10004 seeds, 30012 temples, 12446 distinct maze layouts, 6 rune orders, 12 village plan values.
+PASS model: 25 rooms connected, 24 links, doors sealed then reachable, repeatability, wrong input reset, 2 NPC spots and 4 building doors per test.

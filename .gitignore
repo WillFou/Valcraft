@@ -1,0 +1,15 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild*/
+/UserSettings/
+/.vs/
+/.idea/
+*.csproj
+*.sln*
+*.log
+*.user
+*.tmp
+*.pdb
+*.opendb

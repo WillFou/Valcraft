@@ -1,0 +1,45 @@
+VALCRAFT 0.36.2 · DIX CASES VISIBLES
+
+Reprise en mode Compacte
+
+1. Dans ta partie 0.36.1, sauvegarde avec F5 et attends « Partie sauvegardée ».
+   Ouvre le projet 0.36.2 dans Unity 6000.6.3f1 puis reprends le même monde.
+2. À pied, hors des menus, règle Interface sur Compacte. Range ton outil avec X.
+   Compte dix cases, de 1 à 9 puis 0. Note la position des deux bords.
+3. Équipe le ballon dans le sac. L’icône soulignée en vert apparaît en haut
+   à droite. Déploie-le avec B, pose-toi et range-le. Appuie sur X.
+   Les dix cases, leur contenu et leur position restent identiques.
+4. En Créatif, reviens à Prairie à la molette. Appuie sur 0 puis descends
+   la molette d’un cran. La case 1 montre Ardoise, la dernière montre Glace.
+   Contrôle les touches 1 et 0 puis fais défiler dans les deux sens.
+5. Avec Retour arrière, passe en Discrète. Attends trois secondes. Les numéros
+   de touches s’effacent. Les dix cases restent affichées. Maintiens Alt gauche,
+   relâche, puis passe en Complète. La sélection et les bords restent en place.
+6. En Aventure, essaie un sac vide puis une seule pile. Dix cases restent
+   visibles et les touches des cases vides conservent la sélection.
+   Vérifie aussi les deux profils réseau avec le même Player sur les deux postes.
+
+Les écrans de menus, les commandes de monture ou de navigation et l’aperçu
+de construction conservent leurs interfaces dédiées. Le ballon garde la barre.
+
+Vérifications effectuées hors Unity
+
+  python Tests/test_hotbar.py
+  python Tests/run.py
+  python VERIFY-036.py
+
+Le test C# cible le code du HUD, de l’atelier et du choix du bloc. Un
+enregistreur remplace les appels graphiques Unity. Le défaut d’origine
+est reproduit avec Game.Hud.cs de la 0.36.1. Le correctif passe 24 273
+configurations sur trois largeurs logiques (860, 1 280 et 1 720) et dans
+les trois profils, de zéro à cinquante types d’objets. Les essais incluent
+le ballon, les touches, Alt gauche, la molette, les coffres et les deux
+modes réseau simulés. Les tests de casse, d’hiver et de relief passent aussi.
+
+Pour vérifier le rendu sous Windows, projet fermé, BUILD-AND-TEST-036.cmd
+compile le Player et lance cinq suites. TIDES prépare 29 objets et produit
+dans Build les captures 0362-Complete.png, 0362-Compacte.png,
+0362-Ballon.png et 0362-Discrete.png. Compare les bords et la sélection.
+
+Unity, le Player Windows et une session réelle à deux PC restent à vérifier.
+La génération 36, le dossier Mondes-036 et le protocole 36001 sont inchangés.
