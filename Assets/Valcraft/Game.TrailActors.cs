@@ -93,6 +93,7 @@ namespace Valcraft
             FrontierLife();
             AnimateTowns();
             DriveCaravans();
+            AnimateNoirecime();
             float time=Time.time;
             for (int i=0;i<inhabitants.Length;i++)
             {

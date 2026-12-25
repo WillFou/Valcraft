@@ -3,10 +3,10 @@ import re, subprocess, sys, tempfile
 from pathlib import Path
 tests=Path(__file__).resolve().parent
 src=tests.parent/'Assets'/'Valcraft'
-args=[str(src.parent/"Resources"/"Champions.json")]+[f if f=="--rescue" else str(Path(f).resolve()) for f in sys.argv[1:]]
+args=[str(src.parent/"Resources"/"Champions.json")]+[f if f in ("--rescue","--noirecime") else str(Path(f).resolve()) for f in sys.argv[1:]]
 with tempfile.TemporaryDirectory() as folder:
     tmp=Path(folder)
-    for f in [*src.glob('Valley*.cs'),*(src/(n+'.cs') for n in ('Workshop','LocalSave','RoadEscort','WorldAtlas','Waypoint','QuickSlots','Labyrinth','Winter')), tests/'GrandMonde/Test.cs']:
+    for f in [*src.glob('Valley*.cs'),*(src/(n+'.cs') for n in ('Workshop','LocalSave','RoadEscort','NoirecimeQuest','WorldAtlas','Waypoint','QuickSlots','Labyrinth','Winter')), tests/'GrandMonde/Test.cs']:
         (tmp/f.name).write_bytes(f.read_bytes())
     (tmp/'SevenTests.cs').write_bytes((tests/'SevenTests.cs').read_bytes())
     (tmp/'MarketTests.cs').write_bytes((tests/'MarketTests.cs').read_bytes())
@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as folder:
     (tmp/'OrderTests.cs').write_bytes((tests/'OrderTests.cs').read_bytes())
     (tmp/'HonourTests.cs').write_bytes((tests/'HonourTests.cs').read_bytes())
     (tmp/'HabitatTests.cs').write_bytes((tests/'HabitatTests.cs').read_bytes())
+    (tmp/'NoirecimeTests.cs').write_bytes((tests/'NoirecimeTests.cs').read_bytes())
     (tmp/'Ciel.cs').write_bytes((tests/'Ciel.cs').read_bytes())
     # Exercise the game's sidecar import and old-slot lookup against a throwaway folder.
     worlds=(src/'Game.Worlds.cs').read_text(encoding="utf-8-sig")
@@ -83,6 +84,7 @@ namespace Valcraft {
  public sealed partial class Game {
    bool testing;
 """ +slots+"""
+   public LocalSave ReadNoirecimeFixture(string name)=>SlotFile(Path.Combine(DirectoryPath,name));
    public class TextAsset {
      public string text;
      public static bool operator !(TextAsset t) => t==null;
@@ -239,7 +241,7 @@ namespace Valcraft {
     original=(tmp/'Test.cs').read_text().split('internal static class Test')[0]
     extra="""
         public int[] townCells; public bool townTour; public int townsSeen,townTrades,townPlans;
-        public int caravanSeals,honour; public RoadEscort escort;
+        public int caravanSeals,honour; public RoadEscort escort; public NoirecimeQuest noirecime;
         public int order,lettersDone,objectsDone,petsDone; public bool orderPacked;
         public Dragon dragon;
         public Dragon[] companions;

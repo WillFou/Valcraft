@@ -75,7 +75,7 @@ namespace Valcraft
     {
         public static void ReadWorld(Progress state)
         {
-            if (state==null || (state.version!=36 && state.version!=37 && state.version!=39 && state.version!=40 && state.version!=41 && state.version!=42 && state.version!=43 && state.version!=44 && state.version!=45 && state.version!=46 && state.version!=47 && state.version!=48 && state.version!=49 && state.version!=50 && state.version!=51 && state.version!=52 && state.version!=53 && state.version!=GenerationVersion) ||
+            if (state==null || (state.version!=36 && state.version!=37 && state.version!=39 && state.version!=40 && state.version!=41 && state.version!=42 && state.version!=43 && state.version!=44 && state.version!=45 && state.version!=46 && state.version!=47 && state.version!=48 && state.version!=49 && state.version!=50 && state.version!=51 && state.version!=52 && state.version!=53 && state.version!=54 && state.version!=GenerationVersion) ||
                 state.worldSeed==0 || state.changes==null)
                 throw new InvalidDataException("Format de monde inconnu");
             bool old=state.version==36;

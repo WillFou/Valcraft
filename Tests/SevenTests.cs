@@ -159,7 +159,7 @@ static class SevenTests
                 Check(state!=null && state.version==Valley.GenerationVersion,"Load version "+version);
                 var w=new Valley(state.changes,state.chests,state.worldSeed,state.heaven.layout);
                 Normalize(state,w);
-                Check(state.companions.Length==34 && state.companions.Skip(27).Count(d=>d.Hatched)==old.heaven.rescues,
+                Check(state.companions.Length==Dragon.Species-1 && state.companions.Skip(27).Take(7).Count(d=>d.Hatched)==old.heaven.rescues,
                     "Old save collection "+version);
                 Check(slot.Write(state,w) && File.ReadAllText(path)==json && slot.ReadPath!=path,
                     "Preserve original slot "+version);
@@ -190,7 +190,7 @@ static class SevenTests
                 Check(q.colours==7 && !q.RainbowFlight && q.relay==21 && state.companions[26].Adult &&
                     !q.CanReceiveIris(state),"Do not restart the Iris finale for an existing owner");
                 Check(w.OriginsVisible==(rescues==7) && q.rescues==Math.Max(0,rescues) &&
-                    state.companions.Skip(27).Count(d=>d.found)==Math.Max(0,rescues),"Keep rescue progress after Iris");
+                    state.companions.Skip(27).Take(7).Count(d=>d.found)==Math.Max(0,rescues),"Keep rescue progress after Iris");
                 for(int i=0;i<rescues;i++) Check(state.companions[27+i].name=="Saved "+i &&
                     state.companions[27+i].meals==2,"Keep adopted babies on import");
                 Check(slot.Write(state,w) && File.ReadAllText(path)==initial &&
@@ -207,7 +207,7 @@ static class SevenTests
                 Normalize(s,w);
                 string json=JsonUtility.ToJson(s);
                 Normalize(s,w);
-                Check(s.companions.Skip(27).Count(d=>d.Hatched)==done && JsonUtility.ToJson(s)==json,"Idempotent migration "+done);
+                Check(s.companions.Skip(27).Take(7).Count(d=>d.Hatched)==done && JsonUtility.ToJson(s)==json,"Idempotent migration "+done);
                 Check(w.OriginsVisible==(done==7),"Island unlock threshold "+done);
             }
             Check(original.SequenceEqual(File.ReadAllBytes(source)),"Source file unchanged");

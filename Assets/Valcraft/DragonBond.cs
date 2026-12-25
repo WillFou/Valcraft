@@ -20,8 +20,8 @@ namespace Valcraft
             Block.Apple,Block.Carrot,Block.Wheat,Block.Tomato,Block.Tomato,Block.Carrot,Block.Apple,
             Block.Apple,Block.Wheat,Block.Tomato};
         static int BreedIndex(int breed) => (uint)breed<Dragon.Species?breed%14:0;
-        public static DragonTemperament Temperament(int breed) => Temperaments[BreedIndex(breed)];
-        public static Block Favorite(int breed) => Favorites[BreedIndex(breed)];
+        public static DragonTemperament Temperament(int breed) => breed==Dragon.Chapard?DragonTemperament.Playful:Temperaments[BreedIndex(breed)];
+        public static Block Favorite(int breed) => breed==Dragon.Chapard?Block.Apple:Favorites[BreedIndex(breed)];
         public static int Level(int points) => points>=80?3:points>=50?2:points>=20?1:0;
         public static bool Unlocked(Dragon d,int accessory) => d.Hatched && accessory>=0 && accessory<=Level(d.bond);
         static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

@@ -35,6 +35,7 @@ namespace Valcraft
         readonly Dictionary<int,Dictionary<int,Block>> modified=new();
         public int Cached => order.Count;
         public const int CacheLimit=1152;
+        int pageLimit=CacheLimit;
 
         void Remember(Vector3Int p,long key,Block b)
         {
@@ -49,7 +50,7 @@ namespace Valcraft
         {
             int id=Id(x,z);
             if (pages.TryGetValue(id,out var page)) return page;
-            if (order.Count==CacheLimit)
+            if (order.Count==pageLimit)
             {
                 int old=order.Dequeue();
                 page=pages[old];
@@ -89,6 +90,31 @@ namespace Valcraft
             for (int x=(cx-1)*Chunk;x<=(cx+1)*Chunk;x+=Chunk)
             for (int z=(cz-1)*Chunk;z<=(cz+1)*Chunk;z+=Chunk)
                 if (!Inside(x,0,z) || modified.ContainsKey(Id(x,z))) return false;
+            return true;
+        }
+
+        // A common decision for the distant crown and the actual voxel tree.
+        // Keep the original thresholds, starter trees and order of tests.
+        bool VegetationSite(int x,int z,out int seed,out int biome,out int h,out float grove,out bool starter)
+        {
+            biome=-1; h=0; grove=0;
+            seed=Detail(x,z,17);
+            starter=x==StartCell.x+8 && z==StartCell.y;
+            int gx=x-StarterWood.x,gz=z-StarterWood.y;
+            bool thicket=Abs(gx)<=9 && Abs(gz)<=9 && (gx+9)%6==0 && (gz+9)%6==0;
+            if (!starter && !thicket && seed%1000>=84) return false;
+            if (Protected(x,z)) return false;
+            biome=Region(x,z);
+            grove=N(x,z,.023f,94);
+            bool wood=Abs(gx)<16 && Abs(gz)<16 && gx*gx+gz*gz<16*16;
+            int density=wood?84:biome==3?62:biome==0||biome==1?10:
+                grove>.145f?73:grove>.065f?22:grove>-.06f?4:1;
+            if (!starter && !thicket && seed%1000>=density) return false;
+            h=Relief(x,z,out var shape);
+            // In open country the trees form copses, leaving broad clearings.
+            if (!starter && !wood && (shape==Landscape.Plain || shape==Landscape.ValleyFloor) &&
+                biome!=3 && grove<.145f && seed%1000>=2) return false;
+            if (!SurfaceIntact(x,z,h)) return false;
             return true;
         }
 
@@ -154,23 +180,8 @@ namespace Valcraft
                 {
                     // Do not introduce a new branch or coral into a 0.36 border column.
                     if (!Inside(x,0,z) || (OriginalLand(left,bottom) && !OriginalLand(x,z))) continue;
-                    int seed=world.Detail(x,z,17);
-                    bool starter=x==world.StartCell.x+8 && z==world.StartCell.y;
-                    int gx=x-world.StarterWood.x,gz=z-world.StarterWood.y;
-                    bool thicket=Abs(gx)<=9 && Abs(gz)<=9 && (gx+9)%6==0 && (gz+9)%6==0;
-                    if (!starter && !thicket && seed%1000>=84) continue;
-                    if (world.Protected(x,z)) continue;
-                    int biome=world.Region(x,z);
-                    float grove=world.N(x,z,.023f,94);
-                    bool wood=Abs(gx)<16 && Abs(gz)<16 && gx*gx+gz*gz<16*16;
-                    int density=wood?84:biome==3?62:biome==0||biome==1?10:
-                        grove>.145f?73:grove>.065f?22:grove>-.06f?4:1;
-                    if (!starter && !thicket && seed%1000>=density) continue;
-                    int h=world.Relief(x,z,out var shape);
-                    // In open country the trees form copses, leaving broad clearings.
-                    if (!starter && !wood && (shape==Landscape.Plain || shape==Landscape.ValleyFloor) &&
-                        biome!=3 && grove<.145f && seed%1000>=2) continue;
-                    if (!world.SurfaceIntact(x,z,h)) continue;
+                    if(!world.VegetationSite(x,z,out int seed,out int biome,out int h,out float grove,out bool starter))
+                        continue;
                     if (biome>=0 && !starter) { Plant(world,biome,x,h,z,left,bottom,seed); continue; }
                     if (h<Sea+2 || h>64) continue;
                     int tip=h+5+seed%4+(grove>.145f?3:0);

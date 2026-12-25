@@ -27,6 +27,6 @@ public static class ValcraftBuild
         });
         if (report.summary.result!=BuildResult.Succeeded)
             throw new System.Exception("Compilation de Valcraft interrompue");
-        Debug.Log("VALCRAFT WINDOWS BUILD 054 PASSED");
+        Debug.Log("VALCRAFT WINDOWS BUILD 0552 PASSED");
     }
 }

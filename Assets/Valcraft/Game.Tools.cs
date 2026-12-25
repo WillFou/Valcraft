@@ -204,6 +204,7 @@ namespace Valcraft
             {
                 bool title=mode==ScreenMode.Title || mode==ScreenMode.Library || mode==ScreenMode.Create || (mode==ScreenMode.Controls || mode==ScreenMode.Graphics) && previous==ScreenMode.Title;
                 terrain.Stream(title?eye.transform.position:player.State.feet);
+                UpdateLandingPreload();
             }
             SyncLife();
             UpdateGraphicsAtmosphere();

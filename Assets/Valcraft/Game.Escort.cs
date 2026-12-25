@@ -27,6 +27,7 @@ namespace Valcraft
             if(lanOptions!=null || valley.Roads==null) return;
             player.State.escort ??= new RoadEscort();
             var e=Patrol;
+            e.friendOfChapard=player.State.noirecime.Adopted;
             if(e.Present && (uint)e.line<15) guardLine=new CaravanLine(valley.Roads,e.line,TownOrders.To[e.line]);
             e.Restore(guardLine);
             if(e.Present) SamplePatrol();
@@ -69,10 +70,11 @@ namespace Valcraft
             return true;
         }
 
+        bool EscortGustInput=>OnPatrol && guardVisible && Patrol.Attack && player.State.riding &&
+            !playingSong && !OnWhale && Patrol.committed && (CartRange<=48 || Patrol.Loot);
         bool EscortBreath()
         {
-            if(!OnPatrol || !guardVisible || !Patrol.Attack || !player.State.riding || playingSong || OnWhale ||
-                !Patrol.committed || (CartRange>48 && !Patrol.Loot)) return false;
+            if(!EscortGustInput) return false;
             if(Drake.recharge>0) {Notify("Ton dragon reprend son souffle…");return true;}
             if(!Patrol.Gust(GuardRange,Drake.Trained)) {Notify("Approche à moins de 30 m.");return true;}
             Drake.recharge=Drake.Trained?7:10;
@@ -152,7 +154,7 @@ namespace Valcraft
                 TryRoadside(dt);
                 return;
             }
-            if(reunion>0 || playingSong || OnWhale) return;
+            if(reunion>0 || playingSong || OnWhale || InBlackrock) return;
             SamplePatrol();
             var was=e.stage;
             bool flying=player.State.riding;

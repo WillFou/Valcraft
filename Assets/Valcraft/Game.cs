@@ -9,7 +9,7 @@ namespace Valcraft
 {
     public sealed partial class Game : MonoBehaviour
     {
-        enum ScreenMode { Title, Playing, Pause, Controls, Craft, Inventory, DragonBook, Kingdom, Refuge, Map, Library, Create, Regions, Graphics, Expeditions, DragonBond, Building, Quests, Atlas, Bazaar, Dock, Chart, SkyDevice, Portal, Habitats, HabitatVisit, Towns, Barter, Conversation, Missions, RoadSign, Caravan, Renown, Escorts }
+        enum ScreenMode { Title, Playing, Pause, Controls, Craft, Inventory, DragonBook, Kingdom, Refuge, Map, Library, Create, Regions, Graphics, Expeditions, DragonBond, Building, Quests, Atlas, Bazaar, Dock, Chart, SkyDevice, Portal, Habitats, HabitatVisit, Towns, Barter, Conversation, Missions, RoadSign, Caravan, Renown, Escorts, Noirecime }
         ScreenMode mode, previous;
         Camera eye;
         Explorer player;
@@ -63,7 +63,7 @@ namespace Valcraft
         void LoadWorld(bool adventure)
         {
             if (player!=null && Adventure==adventure) return;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"check-054.json") : Latest(adventure);
+            string path=testing ? Path.Combine(Application.persistentDataPath,"check-055.json") : Latest(adventure);
             var file=SlotFile(path);
             SwitchWorld(file,testing ? null : file.Load(),adventure);
         }
@@ -90,6 +90,8 @@ namespace Valcraft
             player.State.caravanSeals&=7;
             TownOrders.Restore(player.State);
             RestoreEscort();
+            ResetNoirecime();
+            firstArrival=true;arrivalPending=false;
             if(!TownHonours.Qualifies(player.State,player.State.honour)) player.State.honour=0;
             if (player.State.championHome && !player.State.meadowReady)
             {
@@ -255,6 +257,7 @@ namespace Valcraft
             UpdateGraphics();
             if (Input.GetKeyDown(KeyCode.F11)) Screen.fullScreen=!Screen.fullScreen;
             if (lanOptions!=null) { UpdateLan(); return; }
+            if(WaitingForArrival()) return;
             if (mode==ScreenMode.Playing && Input.GetKeyDown(KeyCode.Backspace)) CycleHud();
             if (mode==ScreenMode.Pause && Input.GetKeyDown(KeyCode.F5)) { ManualSave(); return; }
             if (mode==ScreenMode.Library || mode==ScreenMode.Create) { WorldsInput(); return; }
@@ -270,6 +273,7 @@ namespace Valcraft
             if (mode==ScreenMode.Dock) { DockInput(); return; }
             if (mode==ScreenMode.Quests) { QuestsInput(); return; }
             if (mode==ScreenMode.Expeditions) { ExpeditionsInput(); return; }
+            if (mode==ScreenMode.Noirecime) { NoirecimeInput(); return; }
             if (mode==ScreenMode.Map) { MapInput(); return; }
             if (mode==ScreenMode.Refuge) { RefugeInput(); return; }
             if (mode==ScreenMode.Kingdom) { KingdomInput(); return; }
@@ -324,7 +328,7 @@ namespace Valcraft
                     if (Input.GetKeyDown(KeyCode.V)) { ToggleSquad(); return; }
                     if (Input.GetKeyDown(KeyCode.G)) { OpenPortal(); return; }
                 }
-                if (Input.GetKeyDown(KeyCode.F2)) { if (QuestSky.Mission && StoryAction(true)) return; if (!TalkInTown() && !UseMachine()) ActHere(); return; }
+                if (Input.GetKeyDown(KeyCode.F2)) { if (InBlackrock && NightAction()) return; if (QuestSky.Mission && StoryAction(true)) return; if (!TalkInTown() && !UseMachine()) ActHere(); return; }
                 if (Input.GetKeyDown(KeyCode.Y)) { OpenQuests(); return; }
                 if (Input.GetKeyDown(KeyCode.E)) { OpenWorkshop(); return; }
                 if (MapPressed) { OpenMap(); return; }
@@ -371,12 +375,14 @@ namespace Valcraft
             bool sprint=Input.GetKey(KeyCode.LeftShift);
             if (!QuestSky.opened && state.feet.y>=171 && state.feet.y<182 && input.y>0 && (state.flying || state.riding || state.balloon)) input.y=0;
             float beforeGuardY=state.feet.y;
+            followingCart=false;
             if(state.riding && !Input.GetMouseButton(1) && !Input.GetMouseButton(0)) waitForRelease=false;
             if (sailing) Sail(input,sprint,dt);
             else if (RidingMachine) RideTick(dt);
             else if (OnWhale) SwimSky(input,sprint,dt);
             else if(GuardCruise(out var cruise))
             {
+                followingCart=true;
                 player.ClearFall();
                 player.Step(Vector3.zero,false,false,dt,cruise);
             }
@@ -391,6 +397,7 @@ namespace Valcraft
             AdvanceDragon(dt);
             AdvanceKingdom(dt);
             VisitHeavens(dt);
+            TickNoirecime(dt);
             GuardTick(dt,unrestricted,(state.feet.y-beforeGuardY)/Max(.001f,dt));
             AnimateRoute();
             if (player.Grounded && !state.flying && (input.x!=0 || input.z!=0)) walkTime+=dt*(sprint ? 14 : 9);
@@ -420,7 +427,7 @@ namespace Valcraft
                 if (Time.time>=saveTime) SaveNow();
                 return;
             }
-            UseShortcut(PressedSlotKey());
+            QuickBarInput();
             int slot=state.selection;
             UpdateTarget();
             if (Input.GetKeyDown(KeyCode.N) && targeting && !aimedDragon && aimedPet==null && aimedPlot==null && CycleFabric(hit))

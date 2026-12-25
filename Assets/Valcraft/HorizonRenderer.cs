@@ -14,7 +14,7 @@ namespace Valcraft
             internal readonly Mesh Mesh;
             internal readonly MeshRenderer Renderer;
             internal readonly int[] Offsets=new int[Parts+1];
-            internal int Step, Hidden;
+            internal int Hidden;
             internal Tile(Transform root,Material material,string name)
             {
                 var obj=new GameObject(name);
@@ -64,6 +64,58 @@ namespace Valcraft
         Material material;
         Tile seam;
         int cursor, planned;
+        readonly Dictionary<Vector2Int,float> cover=new();
+        readonly HashSet<Vector2Int> blendTiles=new();
+        readonly MaterialPropertyBlock opacity=new();
+        readonly Dictionary<Vector2Int,byte[]> edges=new();
+        readonly Stack<byte[]> freeEdges=new();
+        static readonly int[] Rows={Shader.PropertyToID("_ValRow0"), Shader.PropertyToID("_ValRow1"),
+            Shader.PropertyToID("_ValRow2"), Shader.PropertyToID("_ValRow3")};
+        internal bool Available(Vector2Int key)=>Distance>128 && tiles.ContainsKey(new Vector2Int(key.x>>2,key.y>>2));
+        internal void SaveEdge(Valley land,Vector2Int key)
+        {
+            if(!edges.TryGetValue(key,out var heights))
+                edges[key]=heights=freeEdges.Count>0?freeEdges.Pop():new byte[64];
+            int x=key.x*16,z=key.y*16;
+            for(int i=0;i<16;i++)
+            {
+                heights[i]=(byte)land.GroundEdge(x,z+i);
+                heights[16+i]=(byte)land.GroundEdge(x+15,z+i);
+                heights[32+i]=(byte)land.GroundEdge(x+i,z);
+                heights[48+i]=(byte)land.GroundEdge(x+i,z+15);
+            }
+        }
+        internal void ForgetEdge(Vector2Int key)
+        {
+            if(edges.TryGetValue(key,out var heights)) { edges.Remove(key); freeEdges.Push(heights); }
+        }
+        internal void Blend(Vector2Int key,float amount)
+        {
+            cover[key]=amount;
+            blendTiles.Add(new Vector2Int(key.x>>2,key.y>>2));
+        }
+        internal void Unblend(Vector2Int key)
+        {
+            if(cover.Remove(key)) blendTiles.Add(new Vector2Int(key.x>>2,key.y>>2));
+        }
+        void ApplyBlends()
+        {
+            foreach(var key in blendTiles)
+            {
+                if(!tiles.TryGetValue(key,out var tile)) continue;
+                bool any=false;
+                for(int row=0;row<4;row++)
+                {
+                    Vector4 v=default;
+                    for(int i=0;i<4;i++)
+                        if(cover.TryGetValue(new Vector2Int(key.x*4+i,key.y*4+row),out float value))
+                        { v[i]=value;any=true; }
+                    opacity.SetVector(Rows[row],v);
+                }
+                tile.Renderer.SetPropertyBlock(any?opacity:null);
+            }
+            blendTiles.Clear();
+        }
         internal int Distance { get; set; }=128;
         internal int Count => tiles.Count;
         internal int Pending => pending.Count-cursor+updates.Count;
@@ -80,13 +132,14 @@ namespace Valcraft
         void Recycle(Tile t)
         {
             t.Renderer.enabled=false;
+            t.Renderer.SetPropertyBlock(null);
             pool.Push(t);
         }
 
         internal void Reset()
         {
             foreach (var t in tiles.Values) Recycle(t);
-            tiles.Clear(); pending.Clear(); revised.Clear(); updates.Clear(); masks.Clear(); border.Clear();
+            tiles.Clear(); pending.Clear(); cover.Clear(); blendTiles.Clear(); revised.Clear(); updates.Clear(); masks.Clear(); border.Clear();
             if (seam!=null) seam.Renderer.enabled=false;
             cursor=planned=0;
         }
@@ -127,7 +180,10 @@ namespace Valcraft
         {
             int mask=0;
             for (int i=0;i<Parts;i++)
-                if (near.ContainsKey(new Vector2Int(key.x*4+(i&3),key.y*4+(i>>2)))) mask|=1<<i;
+                {
+                    var sector=new Vector2Int(key.x*4+(i&3),key.y*4+(i>>2));
+                    if(near.ContainsKey(sector) && !cover.ContainsKey(sector)) mask|=1<<i;
+                }
             return mask;
         }
         void Join(Valley world)
@@ -138,7 +194,11 @@ namespace Valcraft
             geometry.Clear();
             foreach (var key in border)
                 foreach (var d in Sides)
-                    if (!near.ContainsKey(key+d)) geometry.Edge(world,key,d.x,d.y);
+                    if (!near.ContainsKey(key+d))
+                    {
+                        edges.TryGetValue(key,out var heights);
+                        geometry.Edge(world,key,d.x,d.y,heights);
+                    }
             seam??=new Tile(root,material,"Raccord du relief");
             seam.Upload(geometry);
             geometry.AppendIndices(0,geometry.Vertices.Count);
@@ -148,7 +208,9 @@ namespace Valcraft
 
         int Distance2(Vector2Int key) => (key-center).sqrMagnitude;
         int Compare(Vector2Int a,Vector2Int b) => Distance2(a).CompareTo(Distance2(b));
-        int Step(Vector2Int key) => Distance2(key)<=36 ? 4 : 8;
+        // A stationary hill must not change its outline every time the
+        // camera crosses a 64-block grid line. All proxies use one lattice.
+        const int HorizonStep=4;
 
         void Plan(Vector2Int next)
         {
@@ -174,7 +236,7 @@ namespace Valcraft
                 if (a*a+b*b>r*r) continue;
                 var key=center+new Vector2Int(a,b);
                 if (!Valley.Inside(key.x*Width,0,key.y*Width)) continue;
-                if (!tiles.TryGetValue(key,out var t) || t.Step!=Step(key)) pending.Add(key);
+                if (!tiles.ContainsKey(key)) pending.Add(key);
             }
             pending.Sort(compare);
             if (first)
@@ -191,8 +253,16 @@ namespace Valcraft
                 tile=pool.Count>0 ? pool.Pop() : new Tile(root,material,"Horizon");
                 tiles.Add(key,tile);
             }
-            tile.Step=Step(key);
-            geometry.Build(world,key,tile.Step,tile.Offsets);
+            geometry.Build(world,key,HorizonStep,tile.Offsets);
+            // The alpha byte is a constant local sector index on each quad.
+            // RGB stays untouched. The property block is only used during handoff.
+            for(int i=0;i<Parts;i++)
+                for(int v=tile.Offsets[i];v<tile.Offsets[i+1];v++)
+                {
+                    var color=geometry.Colors[v];
+                    color.a=(byte)i;
+                    geometry.Colors[v]=color;
+                }
             tile.Upload(geometry);
             tile.Show(geometry,Mask(key));
         }
@@ -229,6 +299,7 @@ namespace Valcraft
                 else Bake(world,pending[cursor++]);
                 jobs++;
             }
+            if (blendTiles.Count>0) ApplyBlends();
             if (Pending==0) TrimPool(32);
         }
     }

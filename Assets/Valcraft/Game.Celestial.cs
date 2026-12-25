@@ -164,7 +164,7 @@ namespace Valcraft
                     return placed || seen;
             }
             if (!player.State.riding && !grown) { Notify("Monte en selle avec H."); return false; }
-            int seconds=breed==27?32:breed==20?30:breed==17?18:16+rank*3;
+            int seconds=breed==27?32:breed==EternalBreed?GrandFlightDuration:breed==17?18:16+rank*3;
             if (player.State.riding) player.wind=seconds;
             if ((breed==18 || breed==26 || breed==27) && GemPulse(true,breed==18?36:48)) sight=seconds;
             Notify(Powers[breed]+"   •   "+seconds+" s");

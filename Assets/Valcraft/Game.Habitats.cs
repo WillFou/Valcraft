@@ -63,7 +63,7 @@ namespace Valcraft
             var type=(HavenType)index;
             if (type==DragonHabitat.Favorite(resident)) return;
             int first=-1;
-            for(int j=0;j<5;j++)
+            for(int j=0;j<DragonHabitat.FamilySize(type);j++)
             {
                 int id=DragonHabitat.Member(type,j);
                 if (!Breed(id).found) continue;
@@ -97,7 +97,7 @@ namespace Valcraft
         {
             var d=Breed(id);
             if (!d.Hatched || d.roost.y<=0 || player.State.riding || player.State.balloon ||
-                (d==Drake && (player.State.followDragon || watchTime>0)) || (id>=Dragon.FirstRescue && SevenOut))
+                (d==Drake && (player.State.followDragon || watchTime>0)) || (Dragon.IsSeven(id) && SevenOut))
                 return false;
             return ((Vector3)d.roost-player.Eyes).sqrMagnitude<35*35 && valley.Get(d.roost)==Block.Roost;
         }
@@ -133,20 +133,22 @@ namespace Valcraft
                 Text(x+52,y+39,Races[14+i],14,RGB(HomeTints[i]),TextAnchor.MiddleLeft);
                 buttons.Add((area,MenuAction.HabitatChoose,i));
             }
-            for(int j=0;j<5;j++)
+            int count=DragonHabitat.FamilySize(kind);
+            float cardWidth=count==6?78:94;
+            for(int j=0;j<count;j++)
             {
                 int id=DragonHabitat.Member(kind,j);
-                float u=left+j*101;
-                var rect=new Rect(u,136,94,83);
+                float u=left+j*(cardWidth+6),centre=u+cardWidth*.5f;
+                var rect=new Rect(u,136,cardWidth,83);
                 var other=Breed(id);
                 bool hidden=!other.found && (id==10 || id==27);
-                if (id==resident) Frame(u-2,134,98,87,tone);
-                Frame(u,136,94,83,rect.Contains(overlay.Pointer)?RGB(0x395777):other.found?RGB(0x244861):RGB(0x0f2638));
-                if (!hidden) DragonPortrait(u+31,141,id,1);
-                else Text(u+47,156,"?",19,Gold);
-                if (other.roost.y>0) overlay.Rectangle(new Rect(u+72,140,17,17),icons[(int)Block.Roost-1],Color.white);
-                Text(u+47,184,hidden?"Mystère":Races[id],Races[id].Length>11?11:13,Cream);
-                Text(u+47,203,other.found?other.roost.y>0?"Au nid":"Sans nid":"À trouver",12,other.found?Mint:Soft);
+                if (id==resident) Frame(u-2,134,cardWidth+4,87,tone);
+                Frame(u,136,cardWidth,83,rect.Contains(overlay.Pointer)?RGB(0x395777):other.found?RGB(0x244861):RGB(0x0f2638));
+                if (!hidden) DragonPortrait(centre-16,141,id,1);
+                else Text(centre,156,"?",19,Gold);
+                if (other.roost.y>0) overlay.Rectangle(new Rect(u+cardWidth-22,140,17,17),icons[(int)Block.Roost-1],Color.white);
+                Text(centre,184,hidden?"Mystère":Races[id],Races[id].Length>11?11:13,Cream);
+                Text(centre,203,other.found?other.roost.y>0?"Au nid":"Sans nid":"À trouver",12,other.found?Mint:Soft);
                 buttons.Add((rect,MenuAction.Resident,id));
             }
             string title=proposed?"Aperçu du nid libre":!d.found?"Prépare ce nid":!report.nest?"Sans nid":

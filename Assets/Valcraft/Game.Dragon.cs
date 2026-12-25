@@ -7,7 +7,8 @@ namespace Valcraft
     public sealed class Dragon
     {
         public const float HatchTime=20, Goal=250;
-        public const int FirstRescue=28, Species=FirstRescue+7;
+        public const int FirstRescue=28, Chapard=FirstRescue+7, Species=Chapard+1;
+        public static bool IsSeven(int breed)=>breed>=FirstRescue && breed<Chapard;
         public int crest;
         public int homeGift; // 0 none, 1 breath, 2 friendship
         public Vector3Int roost;
@@ -171,7 +172,8 @@ namespace Valcraft
                 for (int k=0;k<5;k++)
                     Cube(skull,breed==10 ? Spectrum[k] : k%2==0?Amber:Butter,(k-2)*.155f,.48f+.1f*(k%2),.23f,.13f,.29f,.15f);
             WildDetails(breed,skull,wings,tail,wild);
-            if (breed>=14) SkyDetails(breed,wyrm,skull,wings,tail);
+            if (breed==Dragon.Chapard) ChapardDetails(wyrm,skull,wings,tail);
+            else if (breed>=14) SkyDetails(breed,wyrm,skull,wings,tail);
             paintingBreed=-1;
         }
 

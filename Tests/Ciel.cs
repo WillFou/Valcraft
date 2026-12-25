@@ -12,6 +12,7 @@ static class Ciel
     public static void Check(bool ok,string label) {if(!ok) throw new Exception(label); checks++;}
     public static void Main(string[] args)
     {
+        if(args.Length>=2 && args[1]=="--noirecime") { NoirecimeTests.Run(args.Length>2?args[2]:null);return; }
         if (args.Length==3 && args[1]=="--rescue") { CheckPersonal(args[2]); SevenTests.Run(args[2]); return; }
         var path=args[0];
         var state=new LocalSave(path).Load();
@@ -131,6 +132,7 @@ static class Ciel
         CheckFlights(state);
         CheckKingdom(Path.Combine(Path.GetDirectoryName(path),"ChampionsCiel.json"));
         SevenTests.Run(path);
+        NoirecimeTests.Run();
         Console.WriteLine($"PASS {checks} sky checks with simulated Perlin noise and JSON");
     }
 

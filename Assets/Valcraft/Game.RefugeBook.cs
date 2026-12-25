@@ -28,16 +28,19 @@ namespace Valcraft
                 Text(x,y,title,14,Soft,TextAnchor.MiddleLeft);
                 Box(x+158,y,594,2,RGB(0x35546a));
             }
-            bool seven=resident>=Dragon.FirstRescue;
-            bool second=!seven && resident>=14;
-            int first=seven?Dragon.FirstRescue:second?14:0;
-            Text(x,139,seven?"DRAGONS ADOPTÉS":second?"ÎLES CÉLESTES":"DRAGONS DU VAL",14,Soft,TextAnchor.MiddleLeft);
-            FamilyTab(mid-72,0,"Le Val",first==0);
-            FamilyTab(mid+80,14,"Dragons du ciel",second);
-            FamilyTab(mid+232,28,"Les Sept",seven);
-            if (seven) SevenCard(x);
+            bool noir=resident==Dragon.Chapard;
+            bool seven=Dragon.IsSeven(resident);
+            bool second=!seven && !noir && resident>=14;
+            int first=noir?Dragon.Chapard:seven?Dragon.FirstRescue:second?14:0;
+            Text(x,139,noir?"NOIRECIME":seven?"DRAGONS ADOPTÉS":second?"ÎLES CÉLESTES":"DRAGONS DU VAL",14,Soft,TextAnchor.MiddleLeft);
+            FamilyTab(mid-224,0,"Le Val",first==0);
+            FamilyTab(mid-72,14,"Dragons du ciel",second);
+            FamilyTab(mid+80,28,"Les Sept",seven);
+            FamilyTab(mid+232,Dragon.Chapard,"Noirecime",noir);
+            if (noir) ChapardCard(x);
+            else if (seven) SevenCard(x);
             else Label(289,second?"HYBRIDES DU CIEL":"RARES ET HYBRIDES");
-            for (int n=0;n<(seven?7:14);n++)
+            for (int n=0;n<(noir?1:seven?7:14);n++)
             {
                 int i=n+first;
                 bool rare=i==10;
@@ -81,6 +84,12 @@ namespace Valcraft
                     Drake==selected?MenuAction.Book:MenuAction.FlyWith,!landFirst,true);
                 CraftButton(new Rect(mid+136,512,224,45),site==selected.roost && HasSite?"Déjà installé":
                     selected.roost.y>0?"Déplacer ici":"Installer ici",MenuAction.Install,HasSite && Occupant(site)<0);
+            }
+            else if (noir)
+            {
+                line="Le dragon aux grelots te cherche dans la forteresse.";
+                status="Carte M puis R   •   Accessible à pied ou à dos de dragon";
+                CraftButton(new Rect(mid+136,477,224,48),"Voir Noirecime",MenuAction.Noirecime,true,true);
             }
             else if (seven)
             {

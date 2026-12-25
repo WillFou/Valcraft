@@ -51,8 +51,8 @@ namespace Valcraft
         {
             g.Box(new Vector3(x,y,z),w,h,d,c,false,glow);
         }
-        // Separate articulated meshes. These are visitors, never members of the player's collection.
-        SkyThief MakeThief(Raider kind)
+        // Separate articulated meshes. Only hostile riders use this rig.
+        SkyThief MakeThief(Raider kind,Transform parent=null)
         {
             int scale=kind==Raider.Chapard?0x483364:kind==Raider.Enfumard?0x334170:0x843353;
             int sail=kind==Raider.Chapard?0xbf62d4:kind==Raider.Enfumard?0x928af9:0xef695d;
@@ -88,7 +88,7 @@ namespace Valcraft
             B(0x3f2a58,0,1.91f,-.19f,.61f,.31f,.54f);
             B(sail,0,1.81f,-.19f,.64f,.08f,.57f);
             B(trim,0,1.84f,.118f,.15f,.14f,.044f,true);
-            model.body=GuardPart(guardProps,raiders[(int)kind],Vector3.zero,g);
+            model.body=GuardPart(parent?parent:guardProps,raiders[(int)kind],Vector3.zero,g);
             g=new DragonGeometry();
             B(sail,0,0,0,.66f,.14f,.62f);
             for(int i=1;i<=5;i++) B(i==4?trim:sail,0,.013f*i,-.16f*i-.25f,.31f,.10f,.18f);

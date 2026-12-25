@@ -14,6 +14,7 @@ namespace Valcraft
         public int townsSeen,townTrades,townPlans;
         public int caravanSeals,honour;
         public RoadEscort escort;
+        public NoirecimeQuest noirecime;
         public int order,lettersDone,objectsDone,petsDone; public bool orderPacked;
         public bool adventureMode, championHome, meadowReady;
         public Change[] changes;
@@ -58,7 +59,19 @@ namespace Valcraft
         readonly Valley world;
         public readonly Progress State;
         public readonly Workshop Workshop;
-        public float wind;
+        // Accumulate in double precision even when Update runs hundreds of times a second.
+        double windRemaining;
+        public float wind { get=>(float)windRemaining; set=>windRemaining=value; }
+        public void AdvanceWind(float dt,bool suspended)
+        {
+            if (!State.riding) windRemaining=0;
+            else if (!suspended && windRemaining>0)
+            {
+                windRemaining-=dt;
+                if (windRemaining<.00001) windRemaining=0;
+            }
+        }
+        public float HorizontalSpeed { get; private set; }
         public bool Grounded { get; private set; }
         public bool OnLadder => world.Get(Vector3Int.FloorToInt(State.feet+Vector3.up*.6f))==Block.Ladder ||
             world.Get(Vector3Int.FloorToInt(State.feet-Vector3.up*.02f))==Block.Ladder;
@@ -228,6 +241,8 @@ namespace Valcraft
             Grounded=Blocked(State.feet-Vector3.up*.015f);
             if (State.riding)
             {
+                var displacement=State.feet-before;
+                HorizontalSpeed=dt>0 ? Sqrt(displacement.x*displacement.x+displacement.z*displacement.z)/dt : 0;
                 float traveled=Vector3.Distance(before,State.feet);
                 if (!State.Active.Trained) State.Active.flight=Min(Dragon.Goal,State.Active.flight+traveled);
                 DragonBond.Fly(State.Active,traveled);

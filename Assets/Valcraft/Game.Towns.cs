@@ -9,7 +9,7 @@ namespace Valcraft
         const string TownProtection="Site protégé   •   Construction et minage interdits";
         bool RefuseTownEdit(Vector3Int p)
         {
-            if (!valley.InSettlement(p) && !valley.RoadProtected(p)) return false;
+            if (!valley.InSettlement(p) && !valley.RoadProtected(p) && !valley.BlackrockCell(p)) return false;
             Notify(TownProtection);
             return true;
         }

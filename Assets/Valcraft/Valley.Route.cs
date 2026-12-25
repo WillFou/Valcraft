@@ -292,6 +292,7 @@ namespace Valcraft
         // Existing machines still need collision checks when loading a pre-protection save.
         internal bool ReservedCell(Vector3Int p)
         {
+            if (BlackrockCell(p)) return true;
             if (Devices!=null && Devices.Guards(p)) return true;
             foreach (var v in Havens)
             {

@@ -2,7 +2,7 @@ using System;
 
 namespace Valcraft
 {
-    // One id per physical key. No inventory rank, no scrolling and no second stock.
+    // One id per physical key. Changing selection never moves the assignments.
     internal static class QuickSlots
     {
         public const int Count=10;
@@ -30,6 +30,28 @@ namespace Valcraft
                 int id=state.hotbar[i];
                 if (!Valid(id) || (id!=0 && Array.IndexOf(state.hotbar,id)!=i)) state.hotbar[i]=0;
             }
+        }
+
+        public static int WheelKey(int[] slots,Workshop bag,int held,float delta)
+        {
+            if (delta==0 || slots==null || slots.Length!=Count) return -1;
+            int direction=delta>0 ? -1 : 1;
+            int key=Array.IndexOf(slots,held);
+            // An item taken directly from the bag may have no shortcut.
+            if (key<0) key=direction>0 ? Count-1 : 0;
+
+            // Unity may report multiple notches together. Visit the bar only once.
+            Span<int> available=stackalloc int[Count];
+            int n=0;
+            for (int i=0;i<Count;i++)
+            {
+                key=(key+direction+Count)%Count;
+                if (Usable(slots[key],bag)) available[n++]=key;
+            }
+            if (n==0) return -1;
+            int steps=Math.Max(1,(int)Math.Round(Math.Abs(delta)));
+            int next=available[(steps-1)%n];
+            return slots[next]==held ? -1 : next;
         }
 
         public static bool Put(int[] slots,int key,int id)

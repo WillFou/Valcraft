@@ -142,7 +142,7 @@ static class EscortTests
             Adoptions.Synchronize(p,world);
             p.companions[33].name="Violette du Val";p.companions[33].meals=2;p.companions[33].bond=12;
             p.breed=10;p.riding=true;
-            Check(Adoptions.Unlocked(p) && p.companions.Skip(27).All(d=>d.Hatched),"seven live adoptions");
+            Check(Adoptions.Unlocked(p) && p.companions.Skip(27).Take(7).All(d=>d.Hatched),"seven live adoptions");
             p.townTrades=32767;p.caravanSeals=7;p.lettersDone=32766;p.objectsDone=123;p.petsDone=345;
             p.order=1;p.orderPacked=true;p.marked=true;p.markerOrigin=3;p.markerX=759;p.markerZ=319;
             p.worldName="Essai 0.53";p.version=53;
@@ -154,8 +154,8 @@ static class EscortTests
             Directory.CreateDirectory(Path.GetDirectoryName(old));File.WriteAllText(old,legacy);
             string dest=Path.Combine(target,name);
             var file=open(dest);
-            Check(file.ReadPath==old && target.EndsWith("Mondes-054"),"read-only 053");
-            var q=file.Load(); Check(q!=null && q.version==54 && q.escort==null,"053 migration");
+            Check(file.ReadPath==old && target.EndsWith("Mondes-055"),"read-only 053");
+            var q=file.Load(); Check(q!=null && q.version==55 && q.escort==null,"053 migration");
             TownOrders.Restore(q);
             Adoptions.Synchronize(q,world);
             q.escort=new RoadEscort();
@@ -165,7 +165,7 @@ static class EscortTests
             Check(file.Write(q,world) && File.ReadAllText(old)==legacy,"053 intact");
             var saved=open(dest).Load();saved.escort.Restore(route);
             Adoptions.Synchronize(saved,world);
-            Check(saved.companions.Length==34 && saved.companions[33].name=="Violette du Val" &&
+            Check(saved.companions.Length==Dragon.Species-1 && saved.companions[33].name=="Violette du Val" &&
                 saved.companions[33].meals==2 && saved.companions[33].bond==12 && saved.riding &&
                 saved.breed==10 && Adoptions.Unlocked(saved) && saved.heaven.escort==3,"family, powers and sky escort");
             Check(saved.escort.stage==GuardStage.Chase && saved.adventureMode==adventure && saved.worldSeed==p.worldSeed &&
@@ -174,8 +174,8 @@ static class EscortTests
               JsonUtility.ToJson(saved.companions)==JsonUtility.ToJson(p.companions) && saved.stock.SequenceEqual(p.stock) &&
               JsonUtility.ToJson(saved.changes)==JsonUtility.ToJson(world.Changes()) && JsonUtility.ToJson(saved.chests)==JsonUtility.ToJson(world.Chests) &&
               Enumerable.Range(0,3).All(n=>TownHonours.Score(saved,n)==TownHonours.Score(p,n)),"restored state and reputation");
-            Check(file.Write(saved,world) && File.Exists(dest+".bak") && File.ReadAllText(old)==legacy,"054 backup only");
+            Check(file.Write(saved,world) && File.Exists(dest+".bak") && File.ReadAllText(old)==legacy,"055 backup only");
         }
-        Console.WriteLine("PASS "+checks+" escort checks, 15 lines both ways, interrupted flights, 053 to 054 in both modes");
+        Console.WriteLine("PASS "+checks+" escort checks, 15 lines both ways, interrupted flights, 053 to 055 in both modes");
     }
 }

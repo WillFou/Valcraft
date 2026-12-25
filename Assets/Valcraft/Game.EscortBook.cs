@@ -142,6 +142,7 @@ namespace Valcraft
 
         string EscortText(int id)
         {
+            if(Patrol.friendOfChapard && TownOrders.Seat(id)==0) return "Chapard est avec nous ! Enfumard et Grappin rôdent encore.";
             if(id==0) return "Tu entends ces grelots ? Mon cheval n’en porte pas…";
             if(TownOrders.Seat(id)==0) return "Chapard collectionne les grelots. On l’entend venir de loin !";
             if(TownOrders.Seat(id)==1) return "Enfumard cache son approche. Un cri dissipera son nuage violet.";

@@ -14,6 +14,7 @@ namespace Valcraft
 
         bool AdoptedPower(int breed)
         {
+            if (breed==Dragon.Chapard) return ScentCapital();
             switch (breed-Dragon.FirstRescue)
             {
                 case 0: return GemPulse(false,9);

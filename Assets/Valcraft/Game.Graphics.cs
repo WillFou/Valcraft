@@ -15,6 +15,14 @@ namespace Valcraft
         int distanceChoice; // 0 follows the preset, 1..4 select an independent local override.
         int ViewDistance => 128<<(distanceChoice==0 ? graphicsQuality : distanceChoice-1);
         string ViewLabel => ViewDistance==1024 ? "1 024" : ViewDistance.ToString();
+        int preload;
+        string PreloadTitle=>preload==1?"Léger":preload==2?"Max":"Auto";
+        void CyclePreload()
+        {
+            preload=(preload+1)%3;
+            ApplyVisuals();
+            SaveGraphics();
+        }
         void CycleDistance()
         {
             distanceChoice=(distanceChoice+1)%5;
@@ -70,6 +78,7 @@ namespace Valcraft
             int selected=testing ? 0 : Clamp(PlayerPrefs.GetInt(GraphicsPrefs+"Quality",1),0,3);
             if (!testing)
             {
+                preload=Clamp(PlayerPrefs.GetInt(GraphicsPrefs+"Preload0551",0),0,2);
                 distanceChoice=Clamp(PlayerPrefs.GetInt(GraphicsPrefs+"View038",0),0,4);
                 detailEnabled=PlayerPrefs.GetInt(GraphicsPrefs+"Detail017",1)!=0;
                 screenReflections=PlayerPrefs.GetInt(GraphicsPrefs+"Reflections020",1)!=0;
@@ -143,7 +152,7 @@ namespace Valcraft
             Shader.SetGlobalVector(UltraPlusId,new Vector4(1,reflection?1:0,plus && cloudShadows?1:0,0));
             Shader.SetGlobalFloat(ViewDistanceId,ViewDistance);
             eye.farClipPlane=Max(400,ViewDistance+192);
-            terrain.SetRadius(plus && ViewDistance>128?14:8);
+            terrain.SetRadius(ChunkMesh.RadiusFor(graphicsQuality,ViewDistance,preload));
             terrain.SetViewDistance(ViewDistance);
             if (!detail) auroraAmount=0;
             Shader.SetGlobalFloat(AuroraId,auroraAmount);
@@ -174,6 +183,7 @@ namespace Valcraft
             if (testing) return;
             PlayerPrefs.SetInt(GraphicsPrefs+"Quality",graphicsQuality);
             PlayerPrefs.SetInt(GraphicsPrefs+"View038",distanceChoice);
+            PlayerPrefs.SetInt(GraphicsPrefs+"Preload0551",preload);
             PlayerPrefs.SetInt(GraphicsPrefs+"Weather",(int)weatherChoice);
             PlayerPrefs.SetInt(GraphicsPrefs+"Fps",showFps?1:0);
             PlayerPrefs.SetInt(GraphicsPrefs+"Detail017",detailEnabled?1:0);
@@ -261,7 +271,7 @@ namespace Valcraft
             Text(145,331,averageFps>0 ? $"{averageFps:0} FPS  •  {1000f/averageFps:0.0} ms" : "Mesure…",16,Mint);
             Text(145,349,$"Pic image (0,5 s) : {maxFrameMs:0.0} ms",13,Cream);
             Text(145,367,$"{terrain.Visible} secteurs  •  {terrain.PendingCount} en attente",13,Cream);
-            Text(145,384,$"Maillage : {terrain.LastBakeMs:0.0} / {terrain.PeakBakeMs:0.0} ms",13,Cream);
+            Text(145,384,$"Détail {terrain.StreamRadius*16} m  •  Chargement {terrain.LastStreamMs:0.0} ms",13,Cream);
             Text(145,401,$"Vue {ViewLabel}  •  Horizon {terrain.HorizonCount}  •  File {terrain.HorizonPending}",12,Cream);
             Text(145,419,graphicsQuality==0 || weatherChoice==WeatherChoice.Off ? "Météo désactivée" :
                 $"{WeatherNames[(int)weatherKind]}  •  {WeatherChoices[(int)weatherChoice]}",14,Mint);
@@ -271,7 +281,7 @@ namespace Valcraft
             Frame(mid-337,61,674,596,Ink);
             Frame(mid-333,65,666,588,RGB(0x152d41));
             Text(mid,100,"GRAPHISMES",30,Cream);
-            Text(mid,136,"Distance de vue   •   "+ViewLabel+" blocs"+(distanceChoice==0?"   •   Auto":""),18,Mint);
+            Text(mid,136,$"Terrain détaillé   {terrain.StreamRadius*Valley.Chunk} blocs      •      Horizon   {ViewLabel} blocs",18,Mint);
             CraftButton(new Rect(mid-308,166,200,45),"CLASSIQUE",MenuAction.GraphicsClassic,true,graphicsQuality==0);
             CraftButton(new Rect(mid-100,166,200,45),"ÉQUILIBRÉ",MenuAction.GraphicsBalanced,GraphicsReady,graphicsQuality==1);
             CraftButton(new Rect(mid+108,166,200,45),"ULTRA",MenuAction.GraphicsUltra,GraphicsReady,graphicsQuality==2);
@@ -295,8 +305,9 @@ namespace Valcraft
             CraftButton(new Rect(mid+9,480,294,46),"Rayons volumétriques   "+(shaftsEnabled?"OUI":"NON"),MenuAction.Shafts,graphicsQuality>=2);
             CraftButton(new Rect(mid-303,533,294,35),"Détails   "+(detailEnabled?"OUI":"NON"),MenuAction.GraphicsDetail,graphicsQuality>0);
             CraftButton(new Rect(mid+9,533,294,35),"Vent végétal : "+(vegetationWind?"OUI":"NON"),MenuAction.GraphicsWind,graphicsQuality>0);
-            CraftButton(new Rect(mid-303,583,294,47),"Vue   "+(distanceChoice==0?"Auto  ·  ":"")+ViewLabel+" blocs",MenuAction.GraphicsDistance);
-            CraftButton(new Rect(mid+9,583,294,47),"RETOUR",MenuAction.Back,true,true);
+            CraftButton(new Rect(mid-303,583,194,47),"Vue   "+(distanceChoice==0?"Auto":" "+ViewLabel),MenuAction.GraphicsDistance);
+            CraftButton(new Rect(mid-101,583,244,47),"Préchargement   "+PreloadTitle,MenuAction.GraphicsPreload);
+            CraftButton(new Rect(mid+151,583,152,47),"RETOUR",MenuAction.Back,true,true);
         }
     }
 }

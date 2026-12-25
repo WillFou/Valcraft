@@ -69,7 +69,7 @@ namespace Valcraft
                 if (d.roost.y==0) continue;
                 var home=(Vector3)d.roost+new Vector3(.5f,.42f,.5f);
                 var model=residents[i] ??= new Nestling();
-                bool here=!(i>=Dragon.FirstRescue && SevenOut) && (home-player.Eyes).sqrMagnitude<55*55 &&
+                bool here=!(Dragon.IsSeven(i) && SevenOut) && (home-player.Eyes).sqrMagnitude<55*55 &&
                     !(d==Drake && (player.State.riding || player.State.followDragon || watchTime>0) && d.Hatched);
                 if (model.egg) model.egg.gameObject.SetActive(here && !d.Hatched);
                 if (model.body) model.body.gameObject.SetActive(here && d.Hatched);
@@ -169,6 +169,7 @@ namespace Valcraft
         string Missing()
         {
             if (resident<4 || Breed(resident).found) return null;
+            if (resident==Dragon.Chapard) return "Aide Chapard à Noirecime.";
             if (resident>=Dragon.FirstRescue) return "Guide le petit jusqu’à son refuge.";
             if (resident>=14 && (resident<21 || resident==27)) return "Trouve cet œuf dans le ciel.";
             if (resident==11 || resident==12) return "Pars sur la route des sources [Tab].";

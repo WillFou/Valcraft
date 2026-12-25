@@ -43,9 +43,12 @@ namespace Valcraft
                 seen[breed]=true;
                 result[breed]=(HavenType)i;
             }
+            result[Dragon.Chapard]=HavenType.Moon;
             return result;
         }
-        public static int Member(HavenType kind,int index) => Families[(int)kind,index];
+        public static int FamilySize(HavenType kind) => kind==HavenType.Moon?6:5;
+        public static int Member(HavenType kind,int index) => kind==HavenType.Moon && index==5?
+            Dragon.Chapard:Families[(int)kind,index];
         public static HavenType Favorite(int breed) => preferences[breed];
         static readonly (string label,int total)[,] conditions={
             {("Prairie ou pierre moussue",9),("Cerisier ou treillis fleuri",5),("Sapin ou cèdre",4),("Lampe ou pierre solaire",2)},

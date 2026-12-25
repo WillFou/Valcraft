@@ -3,7 +3,7 @@ using static Valcraft.Valley;
 
 namespace Valcraft
 {
-    public sealed partial class ChunkMesh
+    internal sealed partial class TerrainGeometry
     {
         // Model coordinates in sixteenths of a block, with the front facing the builder.
         void Furniture(Vector3Int p,Block block,int style)

@@ -72,7 +72,15 @@ namespace Valcraft
             dirty=true;
         }
 
-        void SelectLanBlock() => UseShortcut(PressedSlotKey());
+        int HeldShortcut => Equipped==Tool.None ? player.State.selection+1 : -(int)Equipped;
+
+        void QuickBarInput()
+        {
+            int key=PressedSlotKey();
+            if (key<0)
+                key=QuickSlots.WheelKey(player.State.hotbar,player.Workshop,HeldShortcut,Input.mouseScrollDelta.y);
+            if (key>=0) UseShortcut(key);
+        }
 
         static string ShortcutTitle(int id) => id==0 ? "Case vide" :
             id<0 ? Workshop.ForTool((Tool)(-id)).Name : Names[id];
@@ -89,10 +97,8 @@ namespace Valcraft
         void DrawShortcut(int j,float x,float y,bool focused)
         {
             int id=player.State.hotbar[j];
-            bool equipped=id<0 ? (int)Equipped==-id :
-                id!=0 && Equipped==Tool.None && id==player.State.selection+1;
             bool available=QuickSlots.Usable(id,player.Workshop);
-            bool selected=focused || (equipped && available);
+            bool selected=focused || (available && id==HeldShortcut);
             Frame(x+1,y,54,56,focused ? Mint : selected ? Gold : id==0 ? EmptySlot : SlotFace);
             if (selected) Frame(x+3,y+2,50,52,ActiveSlot);
             if (id!=0)

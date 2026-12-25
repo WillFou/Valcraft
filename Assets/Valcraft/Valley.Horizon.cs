@@ -27,7 +27,7 @@ namespace Valcraft
 
         internal Block DistantSurface(int x,int z,int step,out int h,out Block canopy,out int rise)
         {
-            h=Relief(x,z,out var shape);
+            h=Relief(x,z);
             Block cap=GroundCap(x,z,h);
             rise=0;
             canopy=Block.Air;
@@ -39,23 +39,41 @@ namespace Valcraft
                 h=lane.Level(this,at);
                 return bridge?Block.Parquet:Block.Pavers;
             }
-            if (h<Sea+2 || h>75) return cap;
-            int seed=Detail(x,z,17), region=Region(x,z);
-            float grove=N(x,z,.023f,94);
-            // Approximate a copse at the footprint of this sample, using the local forest field.
-            int density=region==3?62:region==0 || region==1?10:
-                grove>.145f?73:grove>.065f?22:grove>-.06f?4:1;
-            if ((shape==Landscape.Plain || shape==Landscape.ValleyFloor) && region!=3 && grove<.145f)
-                density=Min(density,2);
-            if (seed%1000>=density*(step==4?10:12) || Protected(x,z)) return cap;
-            if (region==0) canopy=Block.Cactus;
-            else if (region==1) return cap;
-            else if (region==2) canopy=Block.Snow;
-            else if (region==3) canopy=Block.GlowCap;
-            else if (region==4) canopy=Block.Pine;
-            else if (h<=64) canopy=seed%7==0 || N(x,z,.037f,95)>.18f ? Block.Blossom : Block.Pine;
-            if (canopy!=Block.Air) rise=region==0 ? 3 : 6+seed%4+(grove>.145f?3:0);
             return cap;
+        }
+
+        // Test actual trunk coordinates, not a second random forest at cell
+        // centres. The view proxy needs only the species and crown height.
+        internal Block DistantCrown(int x,int z,out int baseY,out int top)
+        {
+            top=0;
+            if(!VegetationSite(x,z,out int seed,out int region,out baseY,out float grove,out bool starter))
+                return Block.Air;
+            int h=baseY;
+            if(starter || region<0)
+            {
+                if(h<Sea+2 || h>64) return Block.Air;
+                top=h+7+seed%4+(grove>.145f?3:0);
+                return seed%7==0 || N(x,z,.037f,95)>.18f ? Block.Blossom : Block.Pine;
+            }
+            if(h<Sea || region==1 && h>76) return Block.Air;
+            if(region<=1)
+            {
+                if(seed%3!=0) return Block.Air;
+                top=h+4;
+                return region==0?Block.Cactus:Block.Sunstone;
+            }
+            if(region==2)
+            {
+                if(seed%2!=0) return Block.Air;
+                top=h+10+(seed/3)%5;
+                return Block.Snow;
+            }
+            bool tall=region==3 && MoonGrove(x,z);
+            top=h+6+seed%4+(tall?6+seed%4:0);
+            if(region==4) return Block.Pine;
+            top++;
+            return tall || seed%2==0?Block.GlowCap:Block.Blossom;
         }
     }
 }

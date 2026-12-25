@@ -32,6 +32,9 @@ namespace Valcraft
         // never reset a name, a meal, a roost, a bond or a champion's training.
         internal static void Synchronize(Progress s,Valley world)
         {
+            if (s.companions==null || s.companions.Length<Dragon.Species-1)
+                System.Array.Resize(ref s.companions,Dragon.Species-1);
+            NoirecimeQuest.Restore(s);
             var q=s.heaven;
             // Older saves with Iris already in their collection keep the finale completed.
             if (q.Realms && q.restored==127 && s.companions[26]!=null && s.companions[26].found)

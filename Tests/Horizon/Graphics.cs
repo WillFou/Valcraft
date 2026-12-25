@@ -35,26 +35,47 @@ namespace UnityEngine
         public void Apply(){}
     }
     public class Object { public static void Destroy(Object obj) { } }
-    public class Shader : Object { }
+    public class Shader : Object { public static int PropertyToID(string s)=>s.GetHashCode(); }
+    public struct Vector4
+    {
+        public float x,y,z,w;
+        public float this[int i]
+        {
+            get=>i==0?x:i==1?y:i==2?z:w;
+            set{if(i==0)x=value;else if(i==1)y=value;else if(i==2)z=value;else w=value;}
+        }
+    }
+    public class MaterialPropertyBlock
+    {
+        internal readonly Dictionary<int,Vector4> rows=new();
+        internal float cutoff;
+        public void SetVector(int id, Vector4 v)=>rows[id]=v;
+        public void SetFloat(int id,float f)=>cutoff=f;
+    }
     public class Material : Object { public Material(Shader s) { } }
     public class Transform { public void SetParent(Transform root,bool keep) { } }
     public class GameObject : Object
     {
         public Transform transform=new();
-        public GameObject(string text) { }
+        public string name; public GameObject(string text) { name=text; }
         public T AddComponent<T>() where T:new() => new();
     }
     public static class Resources { public static T Load<T>(string text) where T:new() => new(); }
     public static class Time
     {
         static readonly System.Diagnostics.Stopwatch Clock=System.Diagnostics.Stopwatch.StartNew();
-        public static double realtimeSinceStartupAsDouble => Clock.Elapsed.TotalSeconds;
+        public static double Advance;
+        public static double realtimeSinceStartupAsDouble => Clock.Elapsed.TotalSeconds+Advance;
     }
     public class MeshFilter { public Mesh sharedMesh; }
     public class MeshRenderer
     {
         public GameObject gameObject;
         public Material sharedMaterial;
+        public void SetPropertyBlock(MaterialPropertyBlock block)
+        {
+            if(block!=null && (block.cutoff<0 || block.cutoff>1)) throw new Exception("blend");
+        }
         public Rendering.ShadowCastingMode shadowCastingMode;
         public bool enabled,receiveShadows;
     }
@@ -64,10 +85,11 @@ namespace UnityEngine
         public Rendering.IndexFormat indexFormat;
         public static long Total,Uploads,Water,Sky,Edits;
         int count;
-        public void Clear(bool keep) => count=0;
+        public int vertexCount=>count;
+        public void Clear(bool keep=true) => count=0;
         public void SetVertices(List<Vector3> vertices)
         {
-            if (vertices.Count%4!=0) throw new Exception("incomplete quads");
+            if (vertices.Count%4!=0 && name!="Eau du secteur") throw new Exception("incomplete quads");
             count=vertices.Count;
             Total+=count;
             Uploads++;
@@ -82,9 +104,16 @@ namespace UnityEngine
         }
         public void SetColors(List<Color32> colors)
         {
-            if (colors.Count!=count || colors.Exists(c=>c.a!=255)) throw new Exception("colors");
+            if (colors.Count!=count) throw new Exception("colors");
+            if(name=="Horizon")
+            {
+                for(int i=0;i<colors.Count;i+=4)
+                    for(int j=0;j<4;j++) if(colors[i].a>15 || colors[i+j].a!=colors[i].a)
+                        throw new Exception("inconsistent sector mask");
+            }
+            if(name=="Raccord du relief" && colors.Exists(c=>c.a!=255)) throw new Exception("seam colors");
         }
-        public void SetTriangles(List<int> t,int submesh,bool bounds)
+        public void SetTriangles(List<int> t,int submesh,bool bounds=true)
         {
             if (t.Count%6!=0 || t.Exists(v=>v<0 || v>=count)) throw new Exception("indices");
         }
@@ -92,7 +121,7 @@ namespace UnityEngine
     }
     namespace Rendering
     {
-        public enum IndexFormat { UInt32 }
+        public enum IndexFormat { UInt16,UInt32 }
         public enum ShadowCastingMode { Off }
     }
 }

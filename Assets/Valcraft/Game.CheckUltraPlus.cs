@@ -38,7 +38,7 @@ namespace Valcraft
             try {
                 Require(GraphicsReady,"Ultra asset exists");
                 ApplyGraphics(3);
-                Require(graphicsQuality==3 && terrain.StreamRadius==14 && graphicsCamera.requiresColorOption==CameraOverrideOption.On && graphicsCamera.requiresDepthOption==CameraOverrideOption.On,"Ultra+ opts into opaque and depth textures and radius 14");
+                Require(graphicsQuality==3 && terrain.StreamRadius==32 && graphicsCamera.requiresColorOption==CameraOverrideOption.On && graphicsCamera.requiresDepthOption==CameraOverrideOption.On,"Ultra+ opts into opaque and depth textures and radius 32");
                 Require(Shader.GetGlobalVector(UltraPlusId).y==1 && Shader.GetGlobalVector(UltraPlusId).z==1,"Reflections and clouds enabled");
                 Require(ViewDistance==1024 && eye.farClipPlane>ViewDistance &&
                     Shader.GetGlobalFloat(ViewDistanceId)==1024 && Resources.Load<Shader>("Horizon").isSupported,"Horizon 1024");
@@ -56,7 +56,7 @@ namespace Valcraft
                 terrain.Stream(player.State.feet,true);
                 int x=valley.NestSite.x,z=valley.NestSite.z;
                 Require(terrain.Ready && terrain.HorizonPending==0 && terrain.HorizonCount>800 &&
-                    terrain.Loaded(x,z) && !terrain.Distant(x,z) && !terrain.Loaded(x+766,z) &&
+                    terrain.Loaded(x,z) && terrain.Loaded(x+500,z) && terrain.Loaded(x,z-500) && !terrain.Distant(x+500,z) && !terrain.Distant(x,z) && !terrain.Loaded(x+766,z) &&
                     terrain.Distant(x+766,z) && terrain.Distant(x-1024,z) && terrain.Distant(x,z+1024) &&
                     terrain.Distant(x+724,z-724),"Coverage and near mask");
                 Require(player.State.atlas.Count==seen,"Horizon cannot explore the world");
@@ -65,14 +65,17 @@ namespace Valcraft
                 CycleDistance();
                 Require(ViewDistance==128 && graphicsQuality==3 && terrain.StreamRadius==8,"Independent view override");
                 CycleDistance(); CycleDistance(); CycleDistance(); CycleDistance();
-                Require(distanceChoice==0 && ViewDistance==1024 && terrain.StreamRadius==14,"Auto restored");
+                Require(distanceChoice==0 && ViewDistance==1024 && terrain.StreamRadius==32,"Auto restored");
+                preload=1; ApplyVisuals(); Require(terrain.StreamRadius==14 && ViewDistance==1024,"Economy profile");
+                preload=2; ApplyVisuals(); Require(terrain.StreamRadius==32,"Maximum profile");
+                preload=0; ApplyVisuals();
                 ToggleScreenReflections(); Require(Shader.GetGlobalVector(UltraPlusId).y==0 && graphicsCamera.requiresColorOption==originalColorOption,"Reflection off restores color request");
                 ToggleScreenReflections(); ToggleCloudShadows(); Require(Shader.GetGlobalVector(UltraPlusId).z==0,"Clouds independent");
                 ToggleCloudShadows(); ToggleWater(); Require(Shader.GetGlobalVector(UltraPlusId).y==0,"Water off disables screen reflections");
                 ToggleWater(); ApplyGraphics(2);
-                Require(terrain.StreamRadius==8 && Shader.GetGlobalVector(UltraPlusId)==new Vector4(1,0,0,0) && graphicsCamera.requiresColorOption==originalColorOption,"Ultra restores original distance and options");
+                Require(terrain.StreamRadius==18 && Shader.GetGlobalVector(UltraPlusId)==new Vector4(1,0,0,0) && graphicsCamera.requiresColorOption==originalColorOption,"Ultra sets its preload and options");
                 Require(ViewDistance==512,"Ultra 512");
-                ApplyGraphics(1); Require(ViewDistance==256,"Balanced 256");
+                ApplyGraphics(1); Require(ViewDistance==256 && terrain.StreamRadius==12,"Balanced 256");
                 ApplyGraphics(0); Require(ViewDistance==128,"Classic 128");
                 terrain.Stream(player.State.feet,true);
                 Require(terrain.HorizonCount==0 && terrain.HorizonPending==0,"Horizon released");

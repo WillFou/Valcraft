@@ -26,6 +26,15 @@ float4 _ValWeather;
 // x = reserved, y = screen reflections, z = moving cloud shadows.
 float4 _ValUltraPlus;
 float _ValViewDistance;
+// A stable threshold per screen pixel. The same opaque pixel is owned by
+// either the proxy or the detailed mesh, including the depth and water passes.
+float _ValSectorCut;
+float ValcraftCoverage(float2 screen) {
+    return frac(52.982e0*frac(dot(floor(screen),float2(.06711056,.00583715))));
+}
+void ValcraftNear(float2 screen) {
+    if (_ValSectorCut>0) clip(ValcraftCoverage(screen)-_ValSectorCut);
+}
 float ValcraftCloudShade(float3 world) {
     if (_ValUltraPlus.z<.5) return 1;
     float2 p=world.xz*.052+float2(_Time.y*.025,_Time.y*.013);

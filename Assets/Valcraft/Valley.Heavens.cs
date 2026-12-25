@@ -85,6 +85,12 @@ namespace Valcraft
         // Scattered smaller islands also have a deterministic owner, independent of load order.
         internal bool SkyBounds(int x,int z,out int id,out int bottom,out int top,out Block cap)
         {
+            if (HasNoirecime && Abs(x-Noirecime.x)<=96 && Abs(z-Noirecime.z)<=96 &&
+                NoirecimeBounds(x-Noirecime.x,z-Noirecime.z,out bottom,out top,out cap))
+            {
+                id=NoirecimeId;
+                return true;
+            }
             if (OriginsVisible && Abs(x-Origins.x)<=58 && Abs(z-Origins.z)<=58 &&
                 OriginBounds(x,z,out bottom,out top,out cap))
             {
@@ -134,6 +140,11 @@ namespace Valcraft
                 if (!SkyBounds(x,z,out int id,out int bottom,out int top,out var cap)) continue;
                 int slot=Slot(x,z);
                 int seed=Detail(x,z,88);
+                if (id==NoirecimeId)
+                {
+                    NoirecimeColumn(sector,slot,x-Noirecime.x,z-Noirecime.z,bottom,top,cap,seed);
+                    continue;
+                }
                 Block gem=id<0?Block.GlowCap:IslandGem(id);
                 for (int y=bottom;y<top;y++)
                 {

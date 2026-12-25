@@ -108,6 +108,7 @@ namespace Valcraft
         void MapInput()
         {
             if (MapPressed || Input.GetKeyDown(KeyCode.Escape)) { Play(); return; }
+            if (lanOptions==null && Input.GetKeyDown(KeyCode.R)) { OpenNoirecime(); return; }
             if (lanOptions==null && Input.GetKeyDown(KeyCode.D)) {OpenEscorts();return;}
             if (lanOptions==null && Input.GetKeyDown(KeyCode.P)) {OpenRenown(nearTown>=0?nearTown:townFocus);return;}
             if (lanOptions==null && Input.GetKeyDown(KeyCode.N))
@@ -367,6 +368,7 @@ namespace Valcraft
                     }
                 }
             }
+            if (lanOptions==null && valley.HasNoirecime) Pin(valley.Noirecime.x+.5f,valley.Noirecime.z+.5f,RGB(0xda93ff),6);
             if (s.marked) Pin(s.markerX+.5f,s.markerZ+.5f,Gold,7);
             if(OnPatrol) Pin(protectedCart.pos.x,protectedCart.pos.z,RGB(0xe4a7ff),7);
             for (int k=5;k>=1;k--)
@@ -390,9 +392,13 @@ namespace Valcraft
             else KeyRow(273,Mint,"Toi");
             if(lanOptions==null)
             {
-                KeyRow(305,Mint,"Toi");
-                Box(c-15,299,13,13,OnPatrol?RGB(0xe4a7ff):Cream);
-                Text(c+8,305,OnPatrol?"Escorte":"Départ",15,Cream,TextAnchor.MiddleLeft);
+                CraftButton(new Rect(c-100,295,200,34),"Noirecime [R]",MenuAction.Noirecime,valley.HasNoirecime,true);
+                Box(c-95,338,12,12,Mint);
+                Text(c-76,344,"Toi",14,Cream,TextAnchor.MiddleLeft);
+                Box(c-42,338,12,12,Coral);
+                Text(c-24,344,"Nids",14,Cream,TextAnchor.MiddleLeft);
+                Box(c+16,338,12,12,OnPatrol?RGB(0xe4a7ff):Cream);
+                Text(c+35,344,OnPatrol?"Escorte":"Départ",14,Cream,TextAnchor.MiddleLeft);
             }
             else KeyRow(300,Cream,"Départ   [R]");
             if (Coop)
@@ -405,9 +411,9 @@ namespace Valcraft
                 Text(c,582,$"X {FloorToInt(s.feet.x)}    Z {FloorToInt(s.feet.z)}",16,Mint);
                 return;
             }
-            KeyRow(327,Coral,"Nids habités");
-            KeyRow(354,Gold,s.marked?$"Repère   {RoundToInt(MarkerDelta.magnitude)} m":"Repère");
-            KeyRow(381,RGB(0x87ceff),"Missions N   •   Renom P");
+            if (lanOptions!=null) KeyRow(327,Coral,"Nids habités");
+            KeyRow(365,Gold,s.marked?$"Repère   {RoundToInt(MarkerDelta.magnitude)} m":"Repère");
+            KeyRow(386,RGB(0x87ceff),"Missions N   •   Renom P");
             CraftButton(new Rect(c-100,399,200,34),"Cités du Val [C]",MenuAction.Towns,true,true);
             CraftButton(new Rect(c-100,440,200,34),"Expéditions [L]",MenuAction.Expeditions);
             CraftButton(new Rect(c-100,482,200,36),"Effacer le repère",MenuAction.ClearMark,s.marked);

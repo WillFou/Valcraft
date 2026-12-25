@@ -84,7 +84,7 @@ static class HabitatTests
             var kind=(HavenType)i;
             var plan=BuildingPlans.For(kind);
             TestStock(plan);
-            for (int j=0;j<5;j++)
+            for (int j=0;j<DragonHabitat.FamilySize(kind);j++)
             {
                 int who=DragonHabitat.Member(kind,j);
                 Check(seen.Add(who) && DragonHabitat.Favorite(who)==kind,"Unique favorite");
@@ -97,7 +97,7 @@ static class HabitatTests
                 var full=DragonHabitat.Survey(world,nest,kind);
                 Check(full.Complete(kind),"Ready in all directions "+plan.Name);
                 Check(!new Explorer(world).Blocked((Vector3)nest+new Vector3(.5f,1.04f,.5f)),"Room for dragon");
-                for(int j=0;j<5;j++) CheckChoice(DragonHabitat.Member(kind,j),nest,full);
+                for(int j=0;j<DragonHabitat.FamilySize(kind);j++) CheckChoice(DragonHabitat.Member(kind,j),nest,full);
                 var ornament=plan.Cells.First(c=>c.block==jewels[i]);
                 var spot=plan.Position(origin,ornament.local,rotation);
                 uint version=world.EditVersion;
@@ -119,7 +119,7 @@ static class HabitatTests
                 }
             }
         }
-        Check(seen.Count==Dragon.Species,"All 35 companions");
+        Check(seen.Count==Dragon.Species,"All 36 companions");
         // No plan metadata. Test an asymmetric, manually assembled garden.
         var p=new Vector3Int(77,118,233);
         world.Set(p,Block.Roost);
@@ -201,12 +201,12 @@ static class HabitatTests
                 var kind=(HavenType)i;
                 var plan=BuildingPlans.For(kind);
                 return new {title=plan.Name,desc=plan.Description,
-                    members=Enumerable.Range(0,5).Select(j=>DragonHabitat.Member(kind,j)),
+                    members=Enumerable.Range(0,DragonHabitat.FamilySize(kind)).Select(j=>DragonHabitat.Member(kind,j)),
                     needs=Enumerable.Range(0,4).Select(j=>new {name=DragonHabitat.Label(kind,j),count=DragonHabitat.Target(kind,j)}),
                     cells=plan.Cells.Select(c=>new[]{c.local.x,c.local.y,c.local.z,(int)c.block,c.style})};
             });
             File.WriteAllText(target,JsonSerializer.Serialize(entries));
         }
-        Console.WriteLine($"PASS {checks} habitat checks, 35 dragons, all rotations, custom homes, bonuses and 0.47 imports");
+        Console.WriteLine($"PASS {checks} habitat checks, 36 dragons, all rotations, custom homes, bonuses and 0.47 imports");
     }
 }

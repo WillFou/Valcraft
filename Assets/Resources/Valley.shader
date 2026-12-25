@@ -59,6 +59,7 @@ Shader "Valcraft/Valley"
                 return albedo*mask*strength*_ValGraphics.y;
             }
             half4 frag(v2f i) : SV_Target {
+                ValcraftNear(i.pos.xy);
                 half4 albedo=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv);
                 clip(albedo.a-.45);
                 if (_ValVisuals.x>0) {

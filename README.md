@@ -1,12 +1,78 @@
-# ValCraft 0.54 · Les grelots du Val
+# ValCraft 0.55.2 · Sélection à la molette
 
-Projet Unity complet pour Windows, en français. [Guide illustré des escortes](ValCraft-0.54-Escortes.html) · [Contrôles et parcours de test](QA-054.md).
+[Carte interactive et guide de Chapard](ValCraft-0.55-Noirecime.html) · [Guide illustré des escortes](ValCraft-0.54-Escortes.html) · [Vérifications de la 0.55.2](QA-0552.md)
 
-## Reprendre un monde 0.53
+## Choisir un objet
 
-Décompresse **ValCraft-0.54** dans un nouveau dossier. Dans Unity Hub, ajoute le dossier qui contient **Assets**, **Packages** et **ProjectSettings**. Ouvre **Assets/Valcraft.unity** avec Unity **6000.6.3f1**, puis lance **Play → Mes mondes**. Sur le même PC et le même compte Windows, choisis directement ta partie. Garde son nom et sa graine.
+En jeu, tourne la **molette vers le bas** pour prendre l’objet suivant ou **vers le haut** pour revenir au précédent. Le cadre doré change de case. Les **dix cases restent fixes**, en solo comme en réseau.
 
-Le jeu recherche les parties sous `%USERPROFILE%\AppData\LocalLow\Valcraft\Valcraft`. Il lit un monde depuis **Mondes-053** si sa copie 0.54 est absente. La première écriture crée la copie dans **Mondes-054**, sous le même nom de fichier. **F5** en jeu force la sauvegarde. Les fichiers d’origine restent dans leur dossier. Les anciennes parties hors dossier suivent la même règle pour `val-053.json` et `aventure-053.json`. Chaque version garde ensuite sa propre progression. La 0.53 ne lit pas les parties enregistrées par la 0.54.
+- Après la case **0**, tu retrouves la case **1**. Dans l’autre sens, tu passes de **1** à **0**. La molette saute les cases vides et les objets indisponibles. Un bloc épuisé retrouve sa place dès que tu en récupères.
+- Utilise **1 à 9** ou **0** pour prendre directement un bloc ou un outil. Le pavé numérique fonctionne aussi.
+- Ouvre le sac avec **I**, sélectionne un objet avec les flèches et appuie sur le chiffre de sa case. **Tab** permet de passer à la barre et **Suppr** de libérer une case.
+- En solo, le **clic du milieu** garde sa fonction de sélection du bloc visé. Si tu as en main un objet hors de la barre, la molette repart de la première case disponible vers le bas ou de la dernière vers le haut.
+- Dans l’atelier, la molette continue à choisir la recette.
+
+## Reprendre ta partie
+
+Décompresse **ValCraft-0.55.2** dans un nouveau dossier. Dans Unity Hub, ajoute le dossier qui contient **Assets**, **Packages** et **ProjectSettings**. Avec Unity **6000.6.3f1**, ouvre **Assets/Valcraft.unity** puis **Play → Mes mondes**. Sur le même PC et le même compte Windows, choisis directement ton monde 0.55.1, 0.55, 0.54.1 ou 0.54.
+
+Le jeu recherche les parties sous `%USERPROFILE%\AppData\LocalLow\Valcraft\Valcraft`. Il reprend la dernière version disponible de chaque fichier. Si ta partie existe dans **Mondes-054**, la première sauvegarde crée une copie dans **Mondes-055**. Tu peux aussi appuyer sur **F5** en jeu. Les originaux 0.54 et 0.54.1 sont conservés. Les versions 0.55, 0.55.1 et 0.55.2 partagent le dossier **Mondes-055** et le même format de sauvegarde.
+
+## Voir plus loin sans changer de monde
+
+Les nouveautés de Noirecime et de Chapard ainsi que le correctif de Grand envol d’Éternel sont inclus.
+
+Dans **Échap → Graphismes**, choisis **Ultra+**, **Vue Auto** et **Préchargement Auto** pour la plus grande zone détaillée. Le haut du menu indique les distances appliquées. Le réglage est mémorisé sur ce PC.
+
+| Profil en mode Auto | Horizon | Rayon détaillé en 0.55 | Rayon détaillé en 0.55.1 et 0.55.2 |
+| --- | ---: | ---: | ---: |
+| Classique | 128 | 128 | 128 |
+| Équilibré | 256 | 128 | 192 |
+| Ultra | 512 | 128 | 288 |
+| Ultra+ | 1 024 | 224 | 512 |
+
+Les distances en blocs correspondent à la portée horizontale sur les côtés de la zone carrée une fois le chargement terminé. En vol rectiligne vers l’un des points cardinaux, le jeu prépare jusqu’à 96 blocs de plus devant toi en Ultra+. Le mouvement détermine la direction du préchargement. Regarder derrière soi ne force donc pas une reconstruction du décor.
+
+- **Auto** suit les valeurs du tableau, dans la limite de la distance de vue choisie.
+- **Léger** retrouve le rayon détaillé de la 0.55 et désactive la courte attente à l’arrivée. Essaie-le en cas de saccades ou si la mémoire graphique est très sollicitée.
+- **Max** prépare jusqu’à 512 blocs, toujours dans la limite de la vue. Avec Ultra et une vue de 512 blocs, ce réglage consacre toute la portée au terrain détaillé.
+
+Les arbres lointains utilisent les mêmes emplacements que les arbres en blocs. Le relief reste aligné sur la même grille et la transition entre les deux représentations est progressive. Au loin, le jeu simplifie encore les formes des arbres, des maisons et des îles.
+
+En solo, au premier affichage du monde ou après une longue téléportation, le jeu peut attendre la préparation des 160 premiers blocs. **Espace** permet de jouer sans attendre. Après quatre secondes au plus de préparation, le jeu reprend et le reste du paysage continue de se charger. Il n’y a aucune pause de ce type pendant un vol continu.
+
+Pour observer le chargement, active **FPS** dans Graphismes. La file indique les secteurs à préparer, y compris les travaux en cours. Le temps de chargement affiché concerne le travail du fil principal sur la dernière image.
+
+## Devenir l’ami de Chapard
+
+En solo, en Créatif ou en Aventure, ouvre la carte avec **M** sur AZERTY, puis appuie sur **R** pendant que la carte est ouverte. Choisis **Voyager vers Noirecime**. Tu peux partir à pied ou à dos de dragon, même au début d’une nouvelle partie. Termine d’abord toute traversée en bateau. Si tu escortes Malo, son chariot attendra ton retour.
+
+1. **La porte sud** — Passe sous la grande porte. Approche-toi de Chapard de l’autre côté et appuie sur **F2**.
+2. **Le marché** — Suis l’étoile dorée. Ramasse les trois pommes avec **F2** dans l’ordre de ton choix.
+3. **Le pont ouest** — Retrouve Chapard et offre-lui les pommes avec **F2**. Tu gardes toutes les provisions de ton sac.
+4. **Le chemin de ronde** — Passe sous chacune des cinq arches éclairées. Tu peux marcher ou voler près du sol.
+5. **Le beffroi** — Approche-toi de la cloche indiquée et utilise **F2**. Suis la séquence turquoise, or, violet, or. Tu peux te tromper sans perdre ta progression.
+6. **Le nid royal** — Appuie sur **F2** auprès de Chapard et confirme **Adopter Chapard**. L’adoption est gratuite et ne demande aucun combat.
+
+Si tu perds le chemin, utilise **M → R → Regarder vers l’objectif**. Chaque étape est sauvegardée. Tu peux rentrer à tout moment par **M → R → Retour au point de départ**. Avec la carte fermée, **R** conserve sa fonction de retour au foyer.
+
+## Chapard au refuge
+
+Chapard devient le 36ᵉ dragon. Il a sa propre place dans **U → Noirecime** et les Sept restent avec toi. Il est adulte dès l’adoption. Utilise **H** pour le monter, **J** pour prendre soin de lui. Il aime les pommes et l’Observatoire.
+
+Dans le Val, en selle sur Chapard, appuie sur **P** pour utiliser **Flair des cités**. L’étoile te guide pendant trois minutes au maximum vers la capitale inconnue la plus proche. Si tu connais les trois, Chapard choisit la plus proche. Tant que la piste est active, relance le pouvoir après la recharge pour changer de capitale. Ton repère personnel est préservé. Pendant une attaque, la rafale d’escorte garde la priorité.
+
+## Essayer Grand envol
+
+1. Sélectionne Éternel, monte en selle avec **H** et prends un peu de hauteur en terrain dégagé, à l’écart d’une attaque.
+2. Maintiens **Z** sans **Maj** et appuie une seule fois sur **P**. La vitesse horizontale passe de **11 à 21 m/s** pendant **30 secondes**. La montée et la descente gardent leur vitesse habituelle.
+3. Lis le bandeau en bas de l’écran, visible aussi en mode compact ou discret. À gauche, la barre dorée indique la durée restante du vol rapide. À droite, **P prêt** signifie que tu peux relancer le pouvoir. Avec une recharge de 5 secondes, il reste alors 25 secondes de vol rapide.
+
+Le compte à rebours continue si tu fais du surplace. Pendant une escorte, le suivi automatique au **clic droit** impose l’allure et suspend le décompte. Relâche le bouton pour profiter du temps restant. Si le bandeau indique **P Rafale** pendant une attaque, la touche sert à faire fuir le voleur.
+
+Sélectionner de nouveau Éternel en selle conserve le temps restant. Descendre, changer de dragon ou recharger le monde met fin à l’effet.
+
+Le test `python Tests/test_grand_envol.py` utilise le SDK .NET 8 pour simuler un vol sans obstacle entre 30 et 1 000 images par seconde. Il vérifie la durée, la vitesse, la recharge, le suivi automatique et les indications du bandeau. Le rendu dans l’éditeur Unity reste à vérifier.
 
 ## Les grelots de la forêt
 
@@ -23,9 +89,9 @@ Dans ta partie solo, ouvre la carte avec **M** sur AZERTY et appuie sur **D**. C
 | Revenir après une interruption | **M → D → Rejoindre le chariot**. À plus de 48 m, le marchand attend. Pendant la poursuite, tu peux suivre le voleur plus loin. |
 | Voyager au calme | **M → D**, clique sur **Attaques libres activées** pour les désactiver dans ce monde. Les départs volontaires restent accessibles. |
 
-Une escorte classique dure environ 3 à 5 minutes jusqu’au relais violet et doré. Les 15 départs sont rejouables. Les convois de Valéria croisent Chapard deux fois. Dans les territoires de Hauteroche et de Port-Azur, Enfumard et Grappin alternent en trois passages. Si tu rejoins un chariot déjà en route, l’étape peut être plus courte. Un secours spontané rapporte un grelot et une escorte terminée en rapporte trois. Les décorations de selle apparaissent à 1, 6 et 15 grelots. On peut les masquer dans le carnet.
+Une escorte classique dure environ 3 à 5 minutes jusqu’au relais violet et doré. Les 15 départs sont rejouables. Avant son adoption, Chapard guette les convois de Valéria deux fois par trajet. Une fois ton ami, il laisse les embuscades à Enfumard et Grappin. Dans les territoires de Hauteroche et de Port-Azur, Enfumard et Grappin alternent en trois passages. Si tu rejoins un chariot déjà en route, l’étape peut être plus courte. Un secours spontané rapporte un grelot et une escorte terminée en rapporte trois. Les décorations de selle apparaissent à 1, 6 et 15 grelots. On peut les masquer dans le carnet.
 
-Les voleurs perdent du courage et s’enfuient. La caisse appartient au marchand. Aucun combat n’enlève de vie, de dragon ou de ressource du sac. La mission de marché en cours conserve sa progression. Les titres, les sceaux et le plafond de réputation des capitales sont inchangés. Le royaume de Noirecime et l’adoption de Chapard font partie de la suite envisagée.
+Les voleurs perdent du courage et s’enfuient. La caisse appartient au marchand. Aucun combat n’enlève de vie, de dragon ou de ressource du sac. La mission de marché en cours conserve sa progression. Les titres, les sceaux et le plafond de réputation des capitales sont inchangés.
 
 ## 0.53 · La réputation
 
@@ -75,6 +141,8 @@ Une mission peut être suivie à la fois. Le carnet affiche les 45 missions, leu
 
 Les cités et leurs nouveautés concernent le solo, en Créatif et en Aventure. Les capitales, villages et hameaux gardent les protections de la 0.49.1. Le LAN reste sur son terrain antérieur. Les dragonnets sauvés sur les îles et les sept habitats conservent leurs propres règles.
 
-[Marchés et vie quotidienne](Guide-050.md) · [Vérifications de cette version](QA-054.md) · [Réseau](LAN-054.md)
+[Marchés et vie quotidienne](Guide-050.md) · [Vérifications de cette version](QA-0552.md) · [Réseau](LAN-0552.md)
 
-Les guides et scripts plus anciens correspondent à la version indiquée dans leur nom. Pour cette livraison, utiliser **BUILD-AND-TEST-054.cmd** ou **TEST-054.cmd** si le Player Windows a déjà été construit.
+Les guides et scripts plus anciens correspondent à la version indiquée dans leur nom. Pour cette livraison, utiliser **BUILD-AND-TEST-0552.cmd** ou **TEST-0552.cmd** si le Player Windows a déjà été construit.
+
+Après compilation, **TEST-PRECHARGEMENT-0552.cmd** permet de mesurer un vol de 30 secondes sur ce PC.

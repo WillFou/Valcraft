@@ -90,8 +90,8 @@ namespace Valcraft
 
         void CheckTrailPlay()
         {
-            Require(Dragon.Species==35 && Races.Length==35 && Effects.Length==35 && DefaultNames.Length==35 &&
-                Scales.GetLength(0)==35 && Powers.Length==35,"Thirty-five consistent dragon profiles");
+            Require(Dragon.Species==36 && Races.Length==36 && Effects.Length==36 && DefaultNames.Length==36 &&
+                Scales.GetLength(0)==36 && Powers.Length==36,"Thirty-six consistent dragon profiles");
             Play();
             OpenAtlas();
             Capture("026-Route");

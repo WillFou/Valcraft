@@ -68,6 +68,7 @@ Shader "Valcraft/Lake"
                 return normalize(float3(-slope.x,1,-slope.y));
             }
             half4 frag(v2f i) : SV_Target {
+                ValcraftNear(i.pos.xy);
                 if (i.ice>.5) {
                     // Snap the reflected ray to the centre of one ice texel.
                     // The liquid water branch below keeps its continuous reflection.

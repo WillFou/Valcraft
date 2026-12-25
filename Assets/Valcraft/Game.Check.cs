@@ -49,6 +49,16 @@ namespace Valcraft
             Application.runInBackground=true;
             preview=eye.targetTexture=new RenderTexture(Screen.width, Screen.height,24);
             var frame=new WaitForEndOfFrame();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(),"-valcraftPreloadCheck")>=0)
+            {
+                yield return CheckStreamingGame();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(),"-valcraftNoirecimeCheck")>=0)
+            {
+                yield return CheckNoirecimeGame();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(),"-valcraftEscortCheck")>=0)
             {
                 yield return CheckEscortGame();

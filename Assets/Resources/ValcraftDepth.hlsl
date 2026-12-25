@@ -21,6 +21,7 @@ ValcraftDepthOutput ValcraftDepthVertex(ValcraftDepthInput v) {
 }
 half4 ValcraftDepthFragment(ValcraftDepthOutput i) : SV_Target {
 #ifdef VALCRAFT_ALPHA_CLIP
+    ValcraftNear(i.positionCS.xy);
     clip(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).a-.45);
 #elif defined(VALCRAFT_CREATURE_DEPTH)
     clip((_ValFlightGate>.5?max(350.0,_ValViewDistance):123.0)-i.range);

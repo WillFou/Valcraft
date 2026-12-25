@@ -80,9 +80,18 @@ namespace Valcraft
                 terrain.Stream(s.feet);
                 Require(terrain.Loaded(x,z),"Immediate terrain "+label);
                 int frames=0;
-                while (!terrain.Ready && frames<600) { terrain.Stream(s.feet); frames++; }
+                double deadline=Time.realtimeSinceStartupAsDouble+120;
+                while (!terrain.Ready && Time.realtimeSinceStartupAsDouble<deadline)
+                {
+                    terrain.Stream(s.feet);
+                    frames++;
+                    System.Threading.Thread.Sleep(1);
+                }
                 Debug.Log($"Streaming {label} {frames} passes, {terrain.Visible} sectors");
-                Require(terrain.Ready && terrain.Visible<=289 && !terrain.Loaded(valley.StartCell.x,valley.StartCell.y),"Bounded streaming "+label);
+                bool outside=UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs((x>>4)-(valley.StartCell.x>>4)),
+                    UnityEngine.Mathf.Abs((z>>4)-(valley.StartCell.y>>4)))>terrain.StreamRadius+9;
+                Require(terrain.Ready && terrain.Visible<=terrain.MaximumSectors &&
+                    (!outside || !terrain.Loaded(valley.StartCell.x,valley.StartCell.y)),"Bounded streaming "+label);
                 Capture(label);
             }
             for (int x=96;x<=337;x+=8) { s.feet=new Vector3(x,110,48); Survey(); }

@@ -323,7 +323,7 @@ namespace Valcraft
             var input=new Vector3(Key(KeyCode.D)-Key(KeyCode.Q,KeyCode.A),Key(KeyCode.Space)-Key(KeyCode.LeftControl,KeyCode.C),Key(KeyCode.Z,KeyCode.W)-Key(KeyCode.S));
             player.Step(input,Input.GetKey(KeyCode.LeftShift),Input.GetKeyDown(KeyCode.Space),Min(Time.deltaTime,.08f));
             eye.transform.SetPositionAndRotation(player.Eyes,player.Rotation);
-            SelectLanBlock();
+            QuickBarInput();
             targeting=player.Cast(player.Eyes,eye.transform.forward,out hit,out adjacent);
             focusBox.SetActive(targeting); if (targeting) focusBox.transform.position=(Vector3)hit+Vector3.one*.5f;
             float now=Time.unscaledTime;

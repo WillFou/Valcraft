@@ -242,7 +242,7 @@ namespace Valcraft
                     Require(land.Get(site.chest)==Block.Chest && land.ChestAt(site.chest).expedition==site.kind+1,"Registered expedition chest");
                 Require(!new Explorer(land,null).Blocked(land.Spawn),"Landmarks do not obstruct spawn");
                 terrain.Stream(valley.Spawn,true);
-                Require(terrain.Ready && terrain.Visible<=(2*terrain.StreamRadius+1)*(2*terrain.StreamRadius+1) && terrain.Loaded(valley.StartCell.x,valley.StartCell.y),"Initial streamed mesh");
+                Require(terrain.Ready && terrain.Visible<=terrain.MaximumSectors && terrain.Loaded(valley.StartCell.x,valley.StartCell.y),"Initial streamed mesh");
             }
             catch (Exception ex) { failure=ex.ToString(); }
             if (failure!=null) { Debug.LogError(failure); Application.Quit(1); }

@@ -15,12 +15,12 @@ namespace Valcraft
         string worldDraft,worldError,seedDraft="";
         bool editSeed;
         string WorldTitle => TitleOf(player.State,Adventure);
-        string DirectoryPath => Path.GetFullPath(Path.Combine(Application.persistentDataPath,testing?"check-worlds-054":"Mondes-054"));
+        string DirectoryPath => Path.GetFullPath(Path.Combine(Application.persistentDataPath,testing?"check-worlds-055":"Mondes-055"));
         static string TitleOf(Progress state,bool adventure) => !string.IsNullOrWhiteSpace(state.worldName)
             ? state.worldName : adventure?"Aventure d’origine":"Vallée d’origine";
         static string SeedLabel(int seed) => "   •   Graine "+seed;
         static string Prefix(bool adventure) => adventure?"aventure-":"creatif-";
-        string Original(bool adventure) => Path.Combine(Application.persistentDataPath,adventure?"aventure-054.json":"val-054.json");
+        string Original(bool adventure) => Path.Combine(Application.persistentDataPath,adventure?"aventure-055.json":"val-055.json");
 
         string OldDirectory => Path.Combine(Application.persistentDataPath,"Mondes-040");
 
@@ -152,7 +152,7 @@ namespace Valcraft
                 state.expeditions=land.AddExpeditions();
                 var habitats=land.AddNatureHabitats();
                 foreach (var site in habitats)
-                    Debug.Log($"Valcraft 0.54 · {NatureHabitatNames[land.Region(site.x,site.z)]} X={site.x} Y={site.y} Z={site.z}");
+                    Debug.Log($"Valcraft 0.55.2 · {NatureHabitatNames[land.Region(site.x,site.z)]} X={site.x} Y={site.y} Z={site.z}");
                 state.worldName=name;
                 state.adventureMode=createAdventure;
                 if (!file.Write(state,land)) { worldError=file.Error; return; }

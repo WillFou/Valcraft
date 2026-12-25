@@ -11,9 +11,9 @@ namespace Valcraft
         Overlay overlay;
         internal static Game ActiveOverlayGame { get; private set; }
         bool hasSave;
-        enum MenuAction { Escorts, EscortStart, EscortPrev, EscortNext, EscortCancel, EscortQuiet, EscortReturn, EscortTrim, Renown, House, HouseTown, HousePlan, TitlePick, CartBuy, CartDemo, SignPrev, SignNext, SignMark, Orders, OrderPick, OrderStart, OrderMark, OrderDrop, OrderActive, Topic, TownTime, Towns, TownRow, TownDeal, MarkTown, VisitTown, TownSample, Habitats, HabitatBack, HabitatChoose, HabitatLook, HabitatGift, HabitatPlan,
+        enum MenuAction { Noirecime, NightTrip, NightReturn, NightAdopt, NightCard, NightAim, Escorts, EscortStart, EscortPrev, EscortNext, EscortCancel, EscortQuiet, EscortReturn, EscortTrim, Renown, House, HouseTown, HousePlan, TitlePick, CartBuy, CartDemo, SignPrev, SignNext, SignMark, Orders, OrderPick, OrderStart, OrderMark, OrderDrop, OrderActive, Topic, TownTime, Towns, TownRow, TownDeal, MarkTown, VisitTown, TownSample, Habitats, HabitatBack, HabitatChoose, HabitatLook, HabitatGift, HabitatPlan,
             HabitatSample, PlanGroup, SkyPiece, SkyClose, SkyCommit, SkyReset, ChampionStart, StoryHint, StoryLess, StoryFlip, StoryTrack, Play, Controls, Quit, Home, Title, Back, Recipe, Less, More, Craft,
-            Creative, Adventure, Item, Gear, Shortcut, Deposit, Take, DepositStack, TakeStack, Workshop, DragonAction, DragonName, DragonRecall, DragonGuide, Breed, Bond, Mine, SkyGuide, Book, Kingdom, FollowDragon, Ambience, Resident, Install, Ribbon, Adopt, FlyWith, Refuge, ZoomMap, ClearMark, NewWorld, Library, PreviousPage, NextPage, OpenSlot, CreateSlot, SelectMode, SaveSlot, Regions, Destination, Travel, Map, Graphics, GraphicsDistance, GraphicsClassic, GraphicsBalanced, GraphicsUltra, GraphicsFps, GraphicsBloom, GraphicsWater, GraphicsFrameLimit, GraphicsVSync, GraphicsParticles, GraphicsWeather, Expeditions, ExpeditionBack, ExpeditionGuide, DragonBond, DragonBondBack, DragonPet, DragonPlay, DragonTreat, DragonAccessory, BuildingSelect, BuildingPreview, QuestTab, QuestTrack, QuestClaim, GraphicsDetail, GraphicsWind, GraphicsUltraPlus, GraphicsReflections, GraphicsClouds, Atlas, Waypoint, RouteTrip, RouteDeal, TrailHelp, Plumage, DockPage, Port, TradeFish, InstallDevice, Shafts, ChangeHud, FastMining, MeadowGuide, PondGuide, TrackIsle, StopIsle, HavenReturn, FlightCall, SpeciesPage, Crown, BeginRescue, SevenMap, Squad, Portal, Jump, PreviewSeven, PreviewList, TryIsland, TryScene, Listen }
+            Creative, Adventure, Item, Gear, Shortcut, Deposit, Take, DepositStack, TakeStack, Workshop, DragonAction, DragonName, DragonRecall, DragonGuide, Breed, Bond, Mine, SkyGuide, Book, Kingdom, FollowDragon, Ambience, Resident, Install, Ribbon, Adopt, FlyWith, Refuge, ZoomMap, ClearMark, NewWorld, Library, PreviousPage, NextPage, OpenSlot, CreateSlot, SelectMode, SaveSlot, Regions, Destination, Travel, Map, Graphics, GraphicsDistance, GraphicsPreload, GraphicsClassic, GraphicsBalanced, GraphicsUltra, GraphicsFps, GraphicsBloom, GraphicsWater, GraphicsFrameLimit, GraphicsVSync, GraphicsParticles, GraphicsWeather, Expeditions, ExpeditionBack, ExpeditionGuide, DragonBond, DragonBondBack, DragonPet, DragonPlay, DragonTreat, DragonAccessory, BuildingSelect, BuildingPreview, QuestTab, QuestTrack, QuestClaim, GraphicsDetail, GraphicsWind, GraphicsUltraPlus, GraphicsReflections, GraphicsClouds, Atlas, Waypoint, RouteTrip, RouteDeal, TrailHelp, Plumage, DockPage, Port, TradeFish, InstallDevice, Shafts, ChangeHud, FastMining, MeadowGuide, PondGuide, TrackIsle, StopIsle, HavenReturn, FlightCall, SpeciesPage, Crown, BeginRescue, SevenMap, Squad, Portal, Jump, PreviewSeven, PreviewList, TryIsland, TryScene, Listen }
         readonly System.Collections.Generic.List<(Rect bounds,MenuAction action,int index)> buttons=new();
         float uiWidth, mid;
         static readonly Color Ink=RGB(0x122637), Cream=RGB(0xfff6d4), Gold=RGB(0xffca58);
@@ -51,6 +51,7 @@ namespace Valcraft
             ReleaseBuilding();
             overlay?.Dispose();
             if (mapTexture) Destroy(mapTexture);
+            if (nightChart) Destroy(nightChart);
             if (detailAtlas) Destroy(detailAtlas);
             if (cloudSurface) Destroy(cloudSurface);
         }
@@ -144,6 +145,12 @@ namespace Valcraft
                 if (!button.bounds.Contains(pointer)) continue;
                 switch (button.action)
                 {
+                    case MenuAction.Noirecime: OpenNoirecime();break;
+                    case MenuAction.NightTrip: TravelNoirecime(false);break;
+                    case MenuAction.NightReturn: TravelNoirecime(true);break;
+                    case MenuAction.NightAdopt: AcceptChapard();break;
+                    case MenuAction.NightCard: OpenRefuge();resident=Dragon.Chapard;break;
+                    case MenuAction.NightAim: FaceNightGoal();break;
                     case MenuAction.Escorts: OpenEscorts();break;
                     case MenuAction.EscortPrev: CycleGuard(-1);break;
                     case MenuAction.EscortNext: CycleGuard(1);break;
@@ -278,6 +285,7 @@ namespace Valcraft
                     case MenuAction.Controls: previous=mode; mode=ScreenMode.Controls; break;
                     case MenuAction.Graphics: previous=mode; mode=ScreenMode.Graphics; break;
                     case MenuAction.GraphicsDistance: CycleDistance(); break;
+                    case MenuAction.GraphicsPreload: CyclePreload(); break;
                     case MenuAction.GraphicsClassic: SelectGraphics(0); break;
                     case MenuAction.GraphicsBalanced: SelectGraphics(1); break;
                     case MenuAction.GraphicsUltra: SelectGraphics(2); break;
@@ -344,6 +352,7 @@ namespace Valcraft
             float height=Screen.height/scale;
             if (lanOptions!=null) { DrawLanHud(); return; }
             if (mode==ScreenMode.HabitatVisit) { HavenVisitHud(); return; }
+            if (arrivalPending && mode==ScreenMode.Playing) { ArrivalPanel(height);return; }
             if (mode==ScreenMode.Playing)
             {
                 if (valley.WaterAt(player.Eyes) && player.Eyes.y<valley.Waterline(player.Eyes)-.12f) Box(0,-height,uiWidth,3*height,new Color(.02f,.47f,.65f,graphicsQuality>0 && waterEnabled?.19f:.45f));
@@ -371,8 +380,8 @@ namespace Valcraft
                 Frame(24,661,343,35,Glass);
                 Star(44,679,5,Gold);
                 Text(205,678,hasSave ? WorldTitle : "Carte aléatoire",16,Cream);
-                Text(uiWidth-30,680,"v0.54",16,Ink,TextAnchor.MiddleRight);
-                Text(uiWidth-31,678,"v0.54",16,Cream,TextAnchor.MiddleRight);
+                Text(uiWidth-30,680,"v0.55.2",16,Ink,TextAnchor.MiddleRight);
+                Text(uiWidth-31,678,"v0.55.2",16,Cream,TextAnchor.MiddleRight);
             }
             else
             {
@@ -390,6 +399,7 @@ namespace Valcraft
                 else if (mode==ScreenMode.Atlas) DrawAtlas();
                 else if (mode==ScreenMode.Bazaar) DrawMarket();
                 else if (mode==ScreenMode.Quests) DrawQuests();
+                else if (mode==ScreenMode.Noirecime) DrawNoirecime();
                 else if (mode==ScreenMode.Map) DrawMap();
                 else if (mode==ScreenMode.Habitats) DrawHabitats();
                 else if (mode==ScreenMode.Refuge) DrawRefuge();
@@ -427,7 +437,7 @@ namespace Valcraft
             Frame(mid-300,54,600,612,Glass);
             Text(mid,100,"COMMANDES",29,Cream);
             string[] keys={ "ZQSD  /  WASD","Souris","Espace","Maj gauche","Clic gauche","Clic droit",
-                "Maj + clic droit","1 à 9, 0","Clic molette","I","E","T  /  X","B","G","V","J  /  H","K  /  P  /  U","M  /  L","F","Espace  /  Ctrl","R","O  /  Y","F3  /  F7  /  F8","F4  /  F6","F9","F1  /  F2","F10  /  F12","Retour arrière  /  Alt gauche","Échap  /  F11" };
+                "Maj + clic droit","Molette  /  1 à 9, 0","Clic molette","I","E","T  /  X","B","G","V","J  /  H","K  /  P  /  U","M  /  L","F","Espace  /  Ctrl","R","O  /  Y","F3  /  F7  /  F8","F4  /  F6","F9","F1  /  F2","F10  /  F12","Retour arrière  /  Alt gauche","Échap  /  F11" };
             string[] actions={ "Se déplacer","Regarder","Sauter ou nager","Accélérer","Un coup par clic",
                 "Ouvrir un coffre, poser ou utiliser l’outil","Poser contre un coffre","Choisir une des dix cases fixes","Sélectionner le bloc visé","Sac • flèches puis chiffre pour affecter","Ouvrir ou fermer l’atelier","Changer ou ranger l’outil","Déployer ou ranger le ballon","Changer de graines avec la houe","Dire à un ami de suivre ou rester","Carnet du dragon / Monter ou descendre","Royaume / Pouvoir / Refuge","Carte / Carnet des expéditions","Vol en mode Créatif","Monter ou descendre en vol ou à l’échelle",
                 "Revenir au départ","Plans de construction / Quêtes","FPS / Météo / Faune sauvage","Arroser / Fertiliser ou reproduire","Adopter une créature sauvage","Port et machines / Interagir","Embarquer ou plonger / Pêcher","Changer d’interface / Voir les aides","Pause ou plein écran" };
@@ -473,12 +483,15 @@ namespace Valcraft
                 Text(96,127,"Dragon",17,Cream);
             }
             bool guarding=OnPatrol && guardVisible;
-            if (guarding) GuardHud();
+            bool guided=InBlackrock || ScentActive && !guarding;
+            if (guided) DrawNightGuide();
+            else if (guarding) GuardHud();
             else if (hudMode!=HudMode.Discreet || FollowingRoute) SkyHud();
-            if(!guarding) { DragonCompass(); KingdomHud(); MapHud(); }
+            if(!guarding && !guided) { DragonCompass(); KingdomHud(); MapHud(); }
             DrawPerformanceHud();
-            if (!guarding && !shortcutsHidden) DrawQuestHud();
-            if (!guarding) DrawTrailHud();
+            if (!guarding && !guided && !shortcutsHidden) DrawQuestHud();
+            if (!guarding && !guided) DrawTrailHud();
+            if (GrandFlightActive) GrandFlightHud();
             if (shortcutsHidden) { DrawCompactHud(); return; }
             DrawDockHud();
             if (sailing || RidingMachine || placingDevice!=0)
@@ -495,10 +508,13 @@ namespace Valcraft
             if (player.State.riding)
             {
                 if (Time.time<toastUntil) Banner(101,toast);
-                Frame(mid-145,582,290,43,Glass);
-                Text(mid,598,Drake.Trained?"Champion   •   Recharge accélérée":$"Entraînement   {FloorToInt(Drake.flight)} / {Dragon.Goal} m",16,Drake.Trained?Gold:Cream);
-                Box(mid-130,613,260,5,Ink);
-                Box(mid-130,613,260*Clamp01(Drake.flight/Dragon.Goal),5,Drake.Trained?Gold:Mint);
+                if (!GrandFlightActive)
+                {
+                    Frame(mid-145,582,290,43,Glass);
+                    Text(mid,598,Drake.Trained?"Champion   •   Recharge accélérée":$"Entraînement   {FloorToInt(Drake.flight)} / {Dragon.Goal} m",16,Drake.Trained?Gold:Cream);
+                    Box(mid-130,613,260,5,Ink);
+                    Box(mid-130,613,260*Clamp01(Drake.flight/Dragon.Goal),5,Drake.Trained?Gold:Mint);
+                }
                 Banner(663,PetName+"   •   Espace pour monter   •   C pour descendre   •   H pour quitter");
                 return;
             }

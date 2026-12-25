@@ -14,6 +14,7 @@ namespace Valcraft
     {
         public GuardStage stage;
         public int line, wavesDone, protectedTowns, jobs, rescues, recovered;
+        public bool friendOfChapard;
         public bool reverse, shortTrip, committed, quiet, hideBells, spoiled, wasStolen;
         public float start, distance, length, clock, courage, shoutDelay, paradeDelay, calm, drop;
         public FlightOrder flight;
@@ -29,10 +30,12 @@ namespace Valcraft
         public int Bells=>jobs*3+rescues;
         public int Stars=>Bells>=15?3:Bells>=6?2:Bells>0?1:0;
         public static float Leg(int origin)=>600+TownOrders.Seat(origin)*64;
-        public Raider Enemy=>shortTrip?(Raider)((Origin+rescues)%3):
+        Raider Attacker=>shortTrip?(Raider)((Origin+rescues)%3):
             Province==0?Raider.Chapard:Province==1?
             (wavesDone==1?Raider.Grappin:Raider.Enfumard):
             wavesDone==1?Raider.Enfumard:Raider.Grappin;
+        public Raider Enemy=>friendOfChapard && Attacker==Raider.Chapard?
+            (wavesDone%2==0?Raider.Enfumard:Raider.Grappin):Attacker;
         public float MaxCourage=>Enemy==Raider.Chapard?100:Enemy==Raider.Enfumard?110:125;
         public float DiveTime=>Enemy==Raider.Grappin?11:Enemy==Raider.Enfumard?15:18;
         public float NextAmbush=>start+(wavesDone==0?42:Waves==2?length*.62f:wavesDone==1?length*.42f:length*.76f);

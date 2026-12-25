@@ -6,7 +6,7 @@ namespace Valcraft
     // WORLDGEN-001: sampled in absolute coordinates. No mutable PRNG and no sector-order dependence.
     public sealed partial class Valley
     {
-        public const int GenerationVersion=54, DefaultSeed=32001;
+        public const int GenerationVersion=55, DefaultSeed=32001;
         public Vector2Int StartCell { get; private set; }
         public Vector3Int MineEntrance { get; private set; }
         public Vector3Int NestSite { get; private set; }

@@ -165,6 +165,7 @@ namespace Valcraft
             PlanOcean();
             PlanLowlands();
             PlanHeavens();
+            if (settlements) PlanNoirecime(saved,contents);
             settlementsEnabled=settlements;
             if (settlements) PlanTowns(townCells,saved,contents,previous);
             if (saved != null)

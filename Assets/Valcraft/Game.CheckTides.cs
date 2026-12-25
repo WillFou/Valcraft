@@ -119,8 +119,13 @@ namespace Valcraft
                 var original=(int[])s.hotbar.Clone();
                 UseShortcut(0);
                 Require(Equipped==Tool.Pick,"Tool in hand");
+                UseShortcut(QuickSlots.WheelKey(s.hotbar,player.Workshop,HeldShortcut,1));
+                Require(HeldShortcut==s.hotbar[9],"Wheel up wraps to zero");
+                UseShortcut(QuickSlots.WheelKey(s.hotbar,player.Workshop,HeldShortcut,-1));
+                Require(Equipped==Tool.Pick,"Wheel down wraps to the first tool");
                 UseShortcut(3);
                 Require(player.Selected==Block.Ladder && Equipped==Tool.None,"Block in hand");
+                Require(QuickSlots.WheelKey(s.hotbar,player.Workshop,HeldShortcut,-1)==5,"Wheel skips empty cells");
                 foreach (var m in new[]{HudMode.Full,HudMode.Compact,HudMode.Discreet})
                 {
                     hudMode=m;

@@ -107,6 +107,11 @@ namespace Valcraft
                 return;
             }
             Pixel(4,7,16,11,Deep); Pixel(5,6,14,11,Jade);
+            if (breed==Dragon.Chapard)
+            {
+                Pixel(4,8,16,6,Deep); Pixel(9,8,6,1,Jade);
+                Pixel(7,18,10,2,Butter);Pixel(10,19,4,3,Amber);Pixel(9,21,6,1,0xffe491);
+            }
             for (int i=0;i<2;i++)
             {
                 int u=i*10+5;

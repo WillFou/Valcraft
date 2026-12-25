@@ -71,7 +71,7 @@ namespace Valcraft
             for (int b=0;b<n;b++)
             {
                 int x=left+a*step,z=back+b*step, midX=x+step/2, midZ=z+step/2;
-                Block cap=world.DistantSurface(midX,midZ,step,out int h,out Block canopy,out int rise);
+                Block cap=world.DistantSurface(midX,midZ,step,out int h,out _,out _);
                 bool wet=h<Sea-1;
                 float y=wet ? Sea-.12f : h+1;
                 int index=a*n+b;
@@ -86,12 +86,20 @@ namespace Valcraft
                 Wall(x,z,step,0,Min(south,y),Max(south,y),Tone(side,73));
                 if (a==n-1) Wall(x+step,z,0,step,0,y,Tone(side,79));
                 if (b==n-1) Wall(x,z+step,step,0,0,y,Tone(side,87));
-                if (canopy==Block.Air) continue;
-                float width=canopy==Block.Cactus ? 1 : step==4 ? 4 : 6;
-                Color32 leaves=Tone(Palette.BreakTint(canopy),88+Hash(midZ,midX)%13);
-                float low=canopy==Block.Cactus ? y : y+rise-4;
-                if (low>y) Box(midX,midZ,1,y,low,Soil,Soil);
-                Box(midX-width/2,midZ-width/2,width,low,y+rise,leaves,leaves,true);
+            }
+            for(int x=left;x<left+Chunk;x++)
+            for(int z=back;z<back+Chunk;z++)
+            {
+                var canopy=world.DistantCrown(x,z,out int h,out int top);
+                if(canopy==Block.Air) continue;
+                float ground=heights[(x-left)/step*n+(z-back)/step];
+                if(top<=ground) continue;
+                float width=canopy==Block.Cactus || canopy==Block.Sunstone?1:4;
+                var leaves=Tone(Palette.BreakTint(canopy),88+Hash(z,x)%13);
+                float low=Max(ground,top-(width==1?3:4));
+                if(low>ground) Box(x,z,1,ground,low,Soil,Soil);
+                Box(Clamp(x+.5f-width/2,MinCoord,Limit-width),Clamp(z+.5f-width/2,MinCoord,Limit-width),
+                    width,low,top,leaves,leaves,true);
             }
         }
 
@@ -102,6 +110,12 @@ namespace Valcraft
             {
                 if (!world.SkyBounds(x+2,z+2,out int isle,out int lo,out int hi,out Block cap)) continue;
                 Box(x,z,4,lo,hi+1,Palette.BreakTint(cap),Cliff,true);
+                if (isle==Valley.NoirecimeId)
+                {
+                    int h=Valley.BlackrockSilhouette(x+2-world.Noirecime.x,z+2-world.Noirecime.z);
+                    if (h>0) Box(x,z,4,hi+1,hi+h,Palette.BreakTint(Block.Amethyst),Cliff,true);
+                    continue;
+                }
                 if (isle<0) continue;
                 var point=world.Peak(isle);
                 int a=Abs(x+2-point.x),b=Abs(z+2-point.z);
@@ -158,12 +172,12 @@ namespace Valcraft
         }
 
         // The high side of a step may also be the last full-detail voxel column.
-        internal void Edge(Valley world,Vector2Int sector,int dx,int dz)
+        internal void Edge(Valley world,Vector2Int sector,int dx,int dz,byte[] edge=null)
         {
             int x=sector.x*Chunk+(dx>0?Chunk-1:0),z=sector.y*Chunk+(dz>0?Chunk-1:0);
             for (int i=0;i<Chunk;i++)
             {
-                int h=world.GroundEdge(x,z);
+                int h=edge==null?world.GroundEdge(x,z):edge[(dx<0?0:dx>0?16:dz<0?32:48)+i];
                 Wall(x+(dx>0?1:0),z+(dz>0?1:0),Abs(dz),Abs(dx),0,h<Sea-1?Sea-.12f:h+1,h<Sea-1?Water:Cliff);
                 x+=Abs(dz); z+=Abs(dx);
             }

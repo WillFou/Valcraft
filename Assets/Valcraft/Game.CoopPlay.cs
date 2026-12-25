@@ -124,7 +124,7 @@ namespace Valcraft
             targeting=player.Cast(player.Eyes,eye.transform.forward,out hit,out adjacent);
             focusBox.SetActive(targeting);
             if (targeting) focusBox.transform.position=(Vector3)hit+Vector3.one*.5f;
-            SelectLanBlock();
+            QuickBarInput();
             if (Input.GetKeyDown(KeyCode.G))
             {
                 seedIndex=(seedIndex+1)%3;

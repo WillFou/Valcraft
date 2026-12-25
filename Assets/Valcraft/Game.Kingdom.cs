@@ -6,19 +6,23 @@ namespace Valcraft
 {
     public sealed partial class Game
     {
+        const int EternalBreed=20, GrandFlightDuration=30;
+        bool followingCart;
+        bool GrandFlightActive=>player.State.riding && player.State.breed==EternalBreed && player.wind>0;
+
         static readonly string[] Races={"Aurore","Braise","Givre","Astral","Sirocco","Blizzard","Comète","Obsidienne","Éclipse","Boréal","Arc-en-ciel","Sylve","Nacré","Zénith",
             "Floréal","Cristal","Solaris","Fulgur","Brume céleste","Sélène","Éternel",
             "Rosée","Hélianthe","Orage","Ondine","Opaline","Comélia","Iris",
-            "Coquelicot","Mandarine","Pollen","Trèfle","Lagon","Saphir","Violette"};
+            "Coquelicot","Mandarine","Pollen","Trèfle","Lagon","Saphir","Violette","Chapard"};
         static readonly string[] DefaultNames={"Azur","Flamme","Flocon","Cosmos","Biscotte","Brume","Nova","Onyx","Luna","Polaire","Prisme","Saule","Opale","Hélios",
             "Pétale","Quartz","Midi","Éclair","Nuée","Lune","Astre",
             "Perle","Tournesol","Tonnerre","Rivage","Voile","Aube","Iris",
-            "Ruban","Zeste","Pipo","Mousse","Bulle","Plume","Prune"};
+            "Ruban","Zeste","Pipo","Mousse","Bulle","Plume","Prune","Chapard"};
         static readonly string[] Powers={"Vent des cimes","Aimant de feu","Pont de glace","Vue des étoiles",
             "Vent de feu","Route polaire","Longue-vue","Cœur de lave","Nuit ardente","Boussole de glace","Printemps","Floraison","Chemin de nacre","Aube céleste",
             "Verger fleuri","Prisme de gel","Rayon solaire","Éclair bleu","Brise des brumes","Clair de lune","Grand envol",
             "Roseraie","Récolte dorée","Coup de foudre","Arche marine","Miroir des cimes","Traînée d’étoiles","Sept couleurs",
-            "Feu follet","Élan ambré","Champ doré","Bois en fleur","Écume","Voie polaire","Nuit violette"};
+            "Feu follet","Élan ambré","Champ doré","Bois en fleur","Écume","Voie polaire","Nuit violette","Flair des cités"};
         static readonly string[] Effects={
             "En selle, accélère pendant 6 secondes.",
             "Récolte les gemmes naturelles à 5 blocs de toi.",
@@ -36,13 +40,14 @@ namespace Valcraft
             "P à 150 m en selle pour ouvrir le ciel.",
             "Fait mûrir les cultures dans un rayon de 32 m.","Un pont de 16 blocs de glace.","Attire les gemmes proches à 12 m.",
             "Vol rapide pendant 18 secondes.","Vol rapide et vue des filons à 36 m.","Révèle les gemmes à 48 m.",
-            "Vol rapide pendant 30 secondes.","Fait mûrir les cultures à 40 m.","Cultures à 28 m et accélération.",
+            $"Vol horizontal accéléré pendant {GrandFlightDuration} s.","Fait mûrir les cultures à 40 m.","Cultures à 28 m et accélération.",
             "Attire les gemmes à 14 m.","Un pont de 20 blocs de glace.","Un pont et une vue des filons à 40 m.",
             "Vol rapide et vue des filons à 48 m.","Cultures, vision et vol pendant 32 secondes.",
             "Attire les gemmes dans un rayon de 9 m.","Accélère en vol pendant 15 secondes.",
             "Fait mûrir les cultures à 24 m.","Arrose et fait pousser les cultures proches.",
             "Crée un pont de glace de 12 blocs.","Un pont et une vue des filons à 40 m.",
-            "Révèle les gemmes à 48 m pendant 24 s."
+            "Révèle les gemmes à 48 m pendant 24 s.",
+            "P indique une capitale. Relance pour changer de ville."
         };
         static readonly int[,] Scales={
             {Jade,Deep,LightJade,Butter,Amber},
@@ -79,7 +84,8 @@ namespace Valcraft
             {0x61bb41,0x155f51,0xb7f294,0xfff3be,0x1af293},
             {0x13c9b3,0x165474,0x91ffef,0xeaffeb,0x57ece6},
             {0x3989e4,0x25297b,0x9fdfff,0xe8edff,0x67aaff},
-            {0x9656dc,0x461e73,0xebadff,0xffedff,0xe992fa}
+            {0x9656dc,0x461e73,0xebadff,0xffedff,0xe992fa},
+            {0x483364,0x251d41,0xd78ce9,0xc661da,0xffbe38}
         };
         static int BreedColor(int color,int breed)
         {
@@ -131,6 +137,7 @@ namespace Valcraft
         void ResetKingdom()
         {
             if (guardians==null) MakeGuardians();
+            followingCart=false;
             skyDestination=0;
             chosen=Min(3,player.State.breed);
             sight=player.wind=0;
@@ -167,10 +174,12 @@ namespace Valcraft
                 next.found=true;
             }
             bool keepFlying=player.State.riding && next.Adult;
+            bool keepGrandFlight=keepFlying && chosen==EternalBreed && GrandFlightActive;
             player.State.breed=chosen;
             player.State.riding=keepFlying;
             skyDestination=0;
-            sight=player.wind=0;
+            sight=0;
+            if (!keepGrandFlight) player.wind=0;
             ResetDragon();
             dirty=true;
             SaveNow();
@@ -224,7 +233,9 @@ namespace Valcraft
                 guardians[i].localRotation=Quaternion.Euler(0,Sin(wingTime*.24f+i)*13,0);
                 guardians[i].position=Sanctuary(i)+Vector3.up*(1.52f+Sin(wingTime*.36f+i)*.1f);
             }
-            player.wind=player.State.riding ? Max(0,player.wind-dt) : 0;
+            // In assisted flight the road follower supplies the entire velocity.
+            // Hand the remaining boost back to the rider when they take control.
+            player.AdvanceWind(dt,followingCart && GrandFlightActive);
             sight=Max(0,sight-dt);
             Drake.recharge=Max(0,Drake.recharge-dt);
             AdvanceRefuge(dt);
@@ -354,6 +365,23 @@ namespace Valcraft
             return true;
         }
 
+        void GrandFlightHud()
+        {
+            // The action cooldown can expire long before the speed bonus.
+            float top=shortcutsHidden?646:582;
+            int seconds=Max(1,CeilToInt(player.wind-.00001f));
+            string action=Drake.recharge>0 ? $"P dans {CeilToInt(Drake.recharge)} s" :
+                EscortGustInput ? "P   Rafale" : "P prêt";
+            string status=followingCart ? "Suivi auto • pause" :
+                player.HorizontalSpeed<.5f ? "Z pour avancer" : $"{RoundToInt(player.HorizontalSpeed)} m/s";
+            Frame(mid-199,top,398,43,Glass);
+            Text(mid-185,top+16,$"{Powers[EternalBreed]}   {seconds} s",16,Gold,TextAnchor.MiddleLeft);
+            Text(mid+21,top+16,status,14,Cream);
+            Text(mid+185,top+16,action,14,Mint,TextAnchor.MiddleRight);
+            Box(mid-185,top+31,370,5,Ink);
+            Box(mid-185,top+31,370*Clamp01(player.wind/GrandFlightDuration),5,Gold);
+        }
+
         void KingdomHud()
         {
             if (!shortcutsHidden)
@@ -366,9 +394,9 @@ namespace Valcraft
                 Frame(26,199,25,25,Gold);
                 Text(38,211,"U",16,Ink);
                 Text(107,211,"Refuge",16,Cream);
-                if (Drake.Adult)
+                if (Drake.Adult && !GrandFlightActive)
                 {
-                    string power=Drake.recharge>0 ? $"{CeilToInt(Drake.recharge)} s" : "P";
+                    string power=Drake.recharge>0 ? $"P dans {CeilToInt(Drake.recharge)} s" : "P";
                     Frame(20,235,219,34,Glass);
                     Text(129,252,power+"   "+Powers[player.State.breed],15,Mint);
                 }

@@ -86,6 +86,88 @@ namespace Valcraft
             Input.mousePosition=(-10,-10);
         }
 
+        void Wheel(float delta,KeyCode digit=KeyCode.None)
+        {
+            Input.mouseScrollDelta=(0,delta);
+            Input.pressed=digit;
+            QuickBarInput();
+            Input.pressed=KeyCode.None;
+            Input.mouseScrollDelta=(0,0);
+        }
+
+        void ExerciseWheel()
+        {
+            player=new Explorer(false);
+            var s=player.State;
+            s.hotbar=new[]{1,0,-(int)Tool.Pick,0,0,0,0,0,0,10};
+            var fixedBar=(int[])s.hotbar.Clone();
+            Wheel(-1);
+            Require(Equipped==Tool.Pick,"skip empty cell and equip a tool");
+            Wheel(-1);
+            Require(Equipped==Tool.None && s.selection==9,"continue from tool to material");
+            Wheel(1);
+            Require(Equipped==Tool.Pick,"reverse from material to tool");
+            Wheel(1);
+            Require(Equipped==Tool.None && s.selection==0,"reverse across empty cells");
+            Wheel(-1,KeyCode.Keypad0);
+            Require(s.selection==9 && Equipped==Tool.None,"keypad takes priority over wheel");
+            Wheel(-1,KeyCode.Alpha1);
+            Require(s.selection==0 && Equipped==Tool.None,"digit takes priority over wheel");
+            Wheel(-2);
+            Require(s.selection==9 && Equipped==Tool.None,"two notches across gaps");
+            Wheel(-.25f);
+            Require(s.selection==0,"fractional wheel delta");
+            s.selection=5;
+            Wheel(-1);
+            Require(s.selection==0,"unassigned block enters from first slot");
+            Equip(Tool.Scope);
+            Wheel(1);
+            Require(Equipped==Tool.None && s.selection==9,"unassigned tool enters from last slot");
+            PrepareBag();
+            int focus=bagCell;
+            Input.mouseScrollDelta=(0,1);
+            BagKeys();
+            Require(focus==bagCell && Equipped==Tool.None && s.selection==9,"no hotbar input inside bag");
+            Input.mouseScrollDelta=(2,0);
+            QuickBarInput();
+            Require(s.selection==9 && s.hotbar.SequenceEqual(fixedBar),"ignore horizontal input");
+            Input.mouseScrollDelta=(0,0);
+            s.hotbar=new int[QuickSlots.Count];
+            s.hotbar[4]=-(int)Tool.Scope;
+            Wheel(-1);
+            Require(Equipped==Tool.Scope,"only item on the bar");
+            dirty=false;
+            Wheel(1);
+            Require(!dirty && Equipped==Tool.Scope,"do not reset a single active tool");
+            player=new Explorer(true);
+            s=player.State;
+            QuickSlots.Initialize(s,player.Workshop);
+            Wheel(-1);
+            Wheel(1);
+            Require(!dirty && s.hotbar.All(n=>n==0),"no action on empty bar");
+            s.hotbar=new[]{1,2,-(int)Tool.Pick,0,0,0,0,0,0,10};
+            fixedBar=(int[])s.hotbar.Clone();
+            s.stock[1]=s.stock[10]=1;
+            Coop=true;
+            lanOptions=new LanSettings{host=false};
+            var stock=(int[])s.stock.Clone();
+            Wheel(-1);
+            Require(s.selection==9 && Equipped==Tool.None,"skip depleted material and missing tool");
+            Wheel(1);
+            Require(s.selection==0 && stock.SequenceEqual(s.stock),"wheel does not consume stock");
+            s.stock[2]=1;
+            Wheel(-1);
+            Require(s.selection==1 && s.hotbar.SequenceEqual(fixedBar),"restocked item returns in place");
+            lanOptions=null;
+            Coop=false;
+            s.tools=1<<(int)Tool.Pick;
+            Wheel(-1);
+            Require(Equipped==Tool.Pick,"acquired tool returns in place");
+            Wheel(-3);
+            Require(s.selection==1 && Equipped==Tool.None,"multiple notches count available items only");
+            Require(s.hotbar.Length==10 && s.hotbar.SequenceEqual(fixedBar),"adventure assignments stay fixed");
+        }
+
         void Run()
         {
             ExerciseBag();
@@ -103,17 +185,23 @@ namespace Valcraft
                     {
                         Input.pressed=key==9 ? (pad?KeyCode.Keypad0:KeyCode.Alpha0) :
                               (pad?KeyCode.Keypad1:KeyCode.Alpha1)+key;
-                        SelectLanBlock();
+                        QuickBarInput();
                         Require(player.State.selection==key,"correct material");
                         Capture("digit");
                     }
                     Input.pressed=KeyCode.None;
-                    foreach (int n in new[]{-10,-1,1,10})
+                    var original=(int[])player.State.hotbar.Clone();
+                    int slot=9;
+                    foreach (int delta in new[]{-1,1,1,-1,-3,2,-10,10,-8,-1})
                     {
-                        Input.mouseScrollDelta=(0,n);
-                        SelectLanBlock();
-                        Require(player.State.selection==9 && player.State.hotbar.SequenceEqual(Enumerable.Range(1,10)),
-                            "wheel ignored");
+                        slot=(slot-delta+10)%10;
+                        Wheel(delta);
+                        Require(player.State.selection==slot && Equipped==Tool.None,"wheel moves the selection");
+                        Require(player.State.hotbar.SequenceEqual(original),"fixed order");
+                        Capture("wheel");
+                        Require(frames.Count(f=>f.at.y==642 && f.color==Gold.id)==1 &&
+                            frames.Any(f=>f.at.y==642 && f.at.x==mid-279+slot*56 && f.color==Gold.id),
+                            "only the selected cell is highlighted");
                     }
                 }
             }
@@ -150,7 +238,8 @@ namespace Valcraft
             Require(player.Selected==Block.Ladder && expected.SequenceEqual(s.hotbar),"available again");
             Require(!QuickSlots.Put(s.hotbar,10,1) && !QuickSlots.Put(s.hotbar,0,(int)Block.OpenGate) &&
                 !QuickSlots.Put(s.hotbar,3,int.MinValue),"invalid ids");
-            Console.WriteLine($"PASS {checks} hotbar checks, keyboard and keypad, fixed slots, stock, tools, 3 HUD modes, 4 widths");
+            ExerciseWheel();
+            Console.WriteLine($"PASS {checks} hotbar checks, wheel, keyboard and keypad, fixed slots, stock, tools, 3 HUD modes, 4 widths");
         }
         static void Main()=>new Game().Run();
     }
